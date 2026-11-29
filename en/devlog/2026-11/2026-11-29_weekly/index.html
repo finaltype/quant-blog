@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes | Quant Bot Devlog</title>
+<meta name="description" content="I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the rese…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-29_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-29_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-29_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-29_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes">
+<meta property="og:description" content="I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the rese…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-29_weekly/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes", "description": "I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the rese…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-29_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-11-29"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-11/2026-11-29_weekly/">한국어로 보기</a></p>
+<article>
+<h1>Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</h1>
+<p class="post-date"><time datetime="2026-11-29">2026-11-29</time></p>
+<p class="subtitle">I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the research side I froze pass bars, code, and data with hashes so the criteria can&#x27;t be edited even after seeing results.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<p>This was a week where I stepped back and audited, all at once, the things I'd hastily patched over the past two weeks of starting live trading.</p>
+<p>The work ran on two threads. One was fixing the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order execution and safety layer</a>(new tab) one case at a time in production, then sweeping the accumulated changes with an external code review.</p>
+<p>The other was on the <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">decision model</a>(new tab) that picks tickers: establishing the discipline of "how to judge" before "what to ship."</p>
+<p>Both threads came from the same question. Were the calls I made in a hurry during live trading actually right, and how would I confirm that later?</p>
+<h2>First: filtering out a question that can't be judged by profit</h2>
+<p>The week opened with a decision to <em>not</em> do something.</p>
+<p>A request came in about the thinking mode I'd disqualified on output quality last week: "If you'd bought at that grade, would it have earned more?" — check it with a profit simulation. It was a fair question, and I could have run it.</p>
+<p>What stopped me was statistical power. A portfolio built from a small number of top tickers swings a lot in daily returns from even a small change in method, while the actual skill difference I want to measure is far smaller than that swing.</p>
+<p>With a sample of about ten nights, even if thinking mode had nothing to do with profit, the cumulative difference would land anywhere across a wide range. A number that can't justify adoption when it looks good, nor rejection when it looks bad.</p>
+<p>So before running it, I first calculated whether the sim even had the power to resolve what I wanted to know, and decided not to do it. I wrote into the decision guard why I wasn't doing it, and — if it ever must be done — exactly how the arms, nights, and endpoints would be fixed. That's a device to keep me from reshaping the design to taste after seeing results.</p>
+<h2>Raising that discipline to the whole research process</h2>
+<p>This "nail the criteria before seeing results" got formalized into the research methodology itself mid-week.</p>
+<p>Before running two studies validating new feature candidates, I froze them with <strong>pre-registration</strong>. That means fixing the hypotheses and the pass/fail line down to the numbers in advance, and recording the exact versions of the code and input data as hashes.</p>
+<p>With that in place, I can't walk the criteria back even if I dislike the result. Touch them and the hashes no longer match.</p>
+<p>Testing many ideas at once raises the odds that one of them clears the bar by luck. So I counted how many I was looking at together and tightened the pass threshold to match that count.</p>
+<p>The discipline paid off that same day. An event study, pre-registered the same way, came in below the bar — and where I'd once have clung on with "maybe shift the window," this time I just closed it.</p>
+<p>Admitting quickly that something doesn't work. That was the biggest practical gain from pre-registration.</p>
+<h2>The same discipline repeated in live trading</h2>
+<p>A day on the decision-model side mostly ended in "keep as-is."</p>
+<p>I combed the literature on retail flow and sentiment to shortlist candidates, but the common belief that "a market bottom forms when retail buying dries up" was statistically rejected against a pre-registered criterion.</p>
+<p>I also recomputed several options for settings like weights and holding period, but the evidence for earning more by changing them was weak, or much of the apparent gain was an illusion from reduced trading cost rather than real edge.</p>
+<p>When you nail the measurement down ahead of the result, you can make these "don't change it" calls with confidence.</p>
+<h2>The other thread: the day a safety mechanism first fired in production</h2>
+<p>On the execution side, the mechanisms I'd designed were running on the live account one at a time for the first time.</p>
+<p>Orders that got accepted but never fully filled came up more often than expected. Cash tied to an accepted order can't buy the next ticker in line, so a prolonged non-fill pushes back the whole day's buying plan.</p>
+<p>So I made it auto-cancel and retry once if an order isn't filled after a set time. But I didn't attach the re-order to live trading right away — I ran it in "record mode." It actually cancels, but the replacement order is only logged, to be promoted to real execution after watching it for a few days.</p>
+<p>For tickers where trading has stopped and the quote is stale, I blocked sending an order at that stale price.</p>
+<p>And that afternoon, a ticker that was only accepted and never filled got auto-canceled exactly as designed. That was the moment this flow first worked on the live account, not in simulation.</p>
+<p>Safety mechanisms only run for the first time, one by one, when the situation actually arrives.</p>
+<h2>Stepping back: handing two weeks to code review all at once</h2>
+<p>This was the week's turning point.</p>
+<p>Patching each situation as it first surfaced in production meant that, even if each fix was correct, I'd never re-read the whole thing. So I handed the past two weeks of changes to an external code review (another AI tool) in one batch.</p>
+<p>The result was zero critical defects, eight important defects, and twenty-six improvement suggestions. Zero critical was a relief, and the eight important defects were almost all concentrated in the execution layer. Being the layer closest to live trading, with the most hasty fixes, it was in a sense a natural distribution.</p>
+<p>The first thing I fixed was a consistency guard that was raising false alarms. This guard sums the order amounts that went out that day and reconciles them against the account ledger — but it was including orders whose acceptance had failed, or that were never accepted at all.</p>
+<p>Counting money that never actually went out as if it had, the sum wouldn't match, and the guard cried wolf. I made it exclude failed and non-accepted orders from the total.</p>
+<p>A safety mechanism that keeps firing falsely eventually gets you to ignore the real alarm too. That's more dangerous than missing leaked money.</p>
+<p>I also got flagged that canceling the prior day's unfilled orders could run before securing that day's buy slots. If the two overlap on the same resource, cancellation and new allocation can tangle, so I deferred the cancellation until after the slots are secured.</p>
+<p>A bug where the report mistook acceptance for a fill — showing "tickers I didn't actually buy" as bought — was the same flavor. It came from treating acceptance and fill as the same thing, so I made canceled acceptances drop out of the bought list.</p>
+<h2>One exception I chose not to bake into code</h2>
+<p>Separate from execution, I made one operational decision on the calendar side.</p>
+<p>The Korean market has different open/close times on exactly one day a year — college-entrance-exam day. I considered putting this exception into the calendar logic as a "model" for automatic handling, and decided against it.</p>
+<p>Generalizing a once-a-year exception into code means that code lurks quietly the rest of the time and is more likely to go off at the wrong moment. So I documented it as a manual procedure used only on that day, and set an alert to fire in advance as the date approaches.</p>
+<p>Baking every exception into code isn't always the right answer. Sometimes "a human touches it once that day" is safer.</p>
+<h2>Drawing the boundary clearly</h2>
+<p>At the end of the week I handled the owner's instruction to accumulate a particular ticker in small daily amounts.</p>
+<p>This is purely the owner's personal decision, unrelated to the bot's automatic ticker selection. Wiring it into the selection logic would contaminate the bot's judgment, so I built a separate "designated buy" path, split off from the bot's automatic buying.</p>
+<p>I handled <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">performance measurement</a>(new tab) alongside it. Since a holding designated by the owner wasn't picked by the bot, I made it drop entirely out of the sample used to aggregate strategy performance.</p>
+<p>If the moves of a ticker the bot didn't pick mix into the bot's performance, I'd later misread "how much this system earns."</p>
+<h2>What ran through the whole week</h2>
+<p>This was "a week spent auditing hasty fixes all at once."</p>
+<p>On the execution side, I stopped patching things one by one in production and stepped back, handing two weeks to an external review and clearing out eight items. On the research side, I sealed off "the urge to edit the criteria after seeing results" entirely with hash freezing.</p>
+<p>Not running the profit sim, closing the event study outright, keeping settings as-is, dropping the designated buy from the performance sample — the root is one. Before measuring or judging, nail down "can this resolve what I want to know?" and "where is the boundary?"</p>
+<p>Since starting live trading, the discipline of revisiting whether what I've already done was right matters more than adding new features. This was a week where I set up that same discipline on both the execution and research sides.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/code-review/">#code review</a> <a href="../../../../en/tags/pre-registration/">#pre-registration</a> <a href="../../../../en/tags/order-execution/">#order execution</a> <a href="../../../../en/tags/measurement-discipline/">#measurement discipline</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-17_devlog/">Price-Based Trading Rules All Failed the Backtest - Switching to an Order-Free Forward Recorder</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-15_devlog/">Reading Out the Label-Redesign Experiment - Zero Passes, Not &quot;No Effect&quot; but &quot;Can&#x27;t Measure&quot;</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>
