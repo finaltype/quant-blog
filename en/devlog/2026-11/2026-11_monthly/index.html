@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement | Quant Bot Devlog</title>
+<meta name="description" content="Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement">
+<meta property="og:description" content="Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11_monthly/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement", "description": "Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11_monthly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-11-01"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-11/2026-11_monthly/">한국어로 보기</a></p>
+<article>
+<h1>Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement</h1>
+<p class="post-date"><time datetime="2026-11-01">2026-11-01</time></p>
+<p class="subtitle">Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined the system&#x27;s goal as absolute return. Live trading started on top of that decision, and the rest of the month went into the first live tests of the safety mechanisms and into making machines check whether a number can be trusted.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>The month in one sentence</h2>
+<p>November started with incident response, passed through a decision to redefine the goal itself, and ended with live trading and measurement discipline.</p>
+<p>The surface topics changed every week. Access blocks, auth tokens, nightly batches, performance reports, order execution, caches.</p>
+<p>But one question ran through the whole month: is the number in front of me real, or is it an illusion or noise?</p>
+<h2>Stage 1 — incident response that doesn't half-fix</h2>
+<p>The start of the month went into chasing operational incidents all the way down.</p>
+<p>When an exchange access block crashed an entire trading round, I didn't just paper over the symptom — I changed the structure so that <em>any</em> exception is handled only as a normal failure state. Instead of a crash, only that day's data goes quietly empty and the rest keeps running.</p>
+<p>A quote-API auth token that kept invalidating itself on every restart first looked like a restart-order problem, but I handed the code analysis to another AI to narrow down the real cause. When a token was rejected, the code reissued a new one immediately without re-checking the cache — so multiple processes kept invalidating each other in an endless ping-pong.</p>
+<p>A nightly stock-evaluation batch that hung all night traced back to one external call with no timeout. After fixing it, I asked "is this enough?" again and closed one more hidden hole of the same type.</p>
+<p>The common thread of this period was "don't half-fix and move on." A fix is not the end but the start of a safety net, so after each one I laid down an automatic check instead of relying on a person to remember to re-verify.</p>
+<h2>Stage 2 — fixing measurement changed the goal</h2>
+<p>The real turning point of the month came mid-month.</p>
+<p>The "vs. index" line on the live-account <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">performance tracking report</a>(new tab) was printing unusually deep negatives in down markets. Digging in, it wasn't a skill gap but an illusion caused by the numerator and denominator covering mismatched periods.</p>
+<p>So I redefined that line as a stock-selection effect that compares over matched holding periods. Measured honestly, a more uncomfortable answer came out.</p>
+<p>The stock-selection edge was essentially zero, and almost all of the loss came not from the stocks but from the whole market falling.</p>
+<p>A contradiction surfaced here. "Stay positive even when the index drops" and the old design principle of "never let cash sit idle, always stay fully invested" were never compatible in the first place.</p>
+<p>So the owner redefined the system's character. This is not a research toy but a system meant to make money, and the measure of success is not performance against the index but a steady absolute return after all trading costs over the long run.</p>
+<p>The decision that came with it was retiring the "never let cash sit idle" principle. Reducing exposure and holding cash when the market is bad is now a normal option, not a violation.</p>
+<p>Redefining the goal the very next day after fixing measurement was no accident. Without measuring honestly, there would have been no basis to make the decision at all.</p>
+<h2>Stage 3 — the new goal drove the execution work</h2>
+<p>Once the goal became "cut costs and lose less in down markets," the levers to pull converged on one side: reducing trading friction.</p>
+<p>I added an intraday <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">filter</a>(new tab) to the live account so that a buy is briefly deferred when a target spikes up and a sell when it drops sharply. I also fixed the morning's first buy, which had been rejected over cash-timing differences, to retry exactly once within the same round.</p>
+<p>But along the way I kept relearning that sound logic produces wrong results on wrong inputs. The previous-day close used as the filter's reference had, at some point, been redefined on one portal to differ subtly from the exchange's regular-session close, so that contaminated version wasn't qualified to judge any effect — I closed it as undecided and re-registered it.</p>
+<h2>Stage 4 — the first week of live trading</h2>
+<p>In the latter part of the month came the first week where real-money automated trading ran one full loop on every open trading day.</p>
+<p>The first trading day was unexpectedly quiet, which immediately left a paradox. If only good days with no rejections and no unfilled orders keep coming, the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">safety mechanisms</a> never get their live test.</p>
+<p>So I chose not to base my confidence on "it ran fine in production." Instead I bet on designing them so that the worst case when they fire is "do nothing and call a human."</p>
+<p>That paradox became real within days. The path that cancels and re-plans unfilled sells got rejected the first time it fired, and the moment I re-enabled a morning timer I'd blocked for a late-open day, the already-passed firing time executed instantly and sent an order into a closed market.</p>
+<p>A path that has never fired always stumbles in some small place like this. But the core design held. The rejected path didn't buy or sell more on its own — it stopped in place and left a gap for a human to fill by hand.</p>
+<p>On the other side, a string of "looks good, not shipping it" decisions ran in parallel. Pulling price values from the report into trading rules, and giving the final-judgment <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">three AI roles</a>(new tab) thinking time — both failed the bars I'd fixed in advance and stayed out of live trading.</p>
+<h2>Stage 5 — reviewing the hasty fixes all at once</h2>
+<p>Blocking things one at a time in production meant I'd never reviewed the whole thing again. So I handed two weeks of changes wholesale to an external code review.</p>
+<p>The result was zero critical defects and several important ones, most of them concentrated in the hastily-fixed execution layer. A reconciliation guard that false-alarmed by summing in orders that never actually went out, and a report that mistook acceptance for execution — I cleared those out in a day.</p>
+<p>On the research side, I formalized pre-registration as a methodology that outright blocks the temptation to adjust the bar after seeing the result. By freezing the pass line and the code/data versions into a hash, touching anything after the fact breaks the hash.</p>
+<p>The discipline paid off immediately. When one pre-registered event study fell short of the bar, where I'd once have clung to it and "tried a different window," this time I simply closed it.</p>
+<h2>Finally — making machines check whether a number can be trusted</h2>
+<p>At the end of the month came an incident that threaded all of this together.</p>
+<p>A pre-registered study came out better than reality, and the cause was not the model but the cache. The intermediate data used for judgment was read while staler than its source, and since a stale file reads just as cleanly as a fresh one, no error fired at all.</p>
+<p>So I put a check into the five places that read the cache directly: "if it's older than the source, rebuild it on the spot, and if that still falls short, stop loudly." Instead of quietly returning a wrong answer, it halts so a person notices.</p>
+<p>A study due for judgment happened to overlap with this incident, and a secondary condition I'd pre-registered fired, so I rolled back per the rule. With a line set in advance, a good-looking number — whether from a stale cache or from luck — can't shake you into keeping it.</p>
+<p>The same day I also closed two isolation defects where tests reached the real brokerage over the network or opened the production ledger DB directly. Different topics, but all places where "is the number I believe I'm seeing really that number" was quietly breaking.</p>
+<h2>What ran through the month</h2>
+<p>November was not "a month of adding features" but "a month of rebuilding the basis for trust."</p>
+<p>Without fixing measurement, I'd have kept trimming the wrong signal while mistaking a down market's loss for a stock-selection failure. Only after fixing the benchmark could I redefine the goal as absolute return, and that decision pulled the execution and measurement work all month long.</p>
+<p>Once real money was attached to live trading, the question changed. More than "what else should I add," I now spend more time making machines check on their own whether what's already done was right and whether the number in front of me can be trusted.</p>
+<p>The hardest habit to internalize came down to one thing: freeze the bar before seeing the result, and leave what can't be detected as "can't measure yet" rather than "isn't there."</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a> <a href="../../../../en/tags/trading-bot/">#trading bot</a> <a href="../../../../en/tags/live-trading/">#live trading</a> <a href="../../../../en/tags/measurement-discipline/">#measurement discipline</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-11/2026-11-22_weekly/">First Week of Live Trading - Safety Mechanisms Fire for the First Time, and Things We Chose Not to Ship</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

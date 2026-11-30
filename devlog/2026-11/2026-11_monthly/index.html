@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실거래 시작과 절대수익 목표 전환 - 측정을 바로잡은 한 달 | 퀀트봇 개발일지</title>
+<meta name="description" content="성과 측정의 착시를 걷어내자 종목선택의 우위가 사실상 0으로 드러났고, 오너가 시스템 목표를 절대수익으로 다시 못박았다. 그 결정 위에서 실거래가 시작됐으며, 남은 한 달은 안전장치의 첫 실전 검증과 &quot;믿어도 되는 숫자인지&quot;를 기계가 따지게 만드는 규율로 채워졌다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11_monthly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="실거래 시작과 절대수익 목표 전환 - 측정을 바로잡은 한 달">
+<meta property="og:description" content="성과 측정의 착시를 걷어내자 종목선택의 우위가 사실상 0으로 드러났고, 오너가 시스템 목표를 절대수익으로 다시 못박았다. 그 결정 위에서 실거래가 시작됐으며, 남은 한 달은 안전장치의 첫 실전 검증과 &quot;믿어도 되는 숫자인지&quot;를 기계가 따지게 만드는 규율로 채워졌다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "실거래 시작과 절대수익 목표 전환 - 측정을 바로잡은 한 달", "description": "성과 측정의 착시를 걷어내자 종목선택의 우위가 사실상 0으로 드러났고, 오너가 시스템 목표를 절대수익으로 다시 못박았다. 그 결정 위에서 실거래가 시작됐으며, 남은 한 달은 안전장치의 첫 실전 검증과 \"믿어도 되는 숫자인지\"를 기계가 따지게 만드는 규율로 채워졌다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11_monthly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-11-01"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-11/2026-11_monthly/">Read in English</a></p>
+<article>
+<h1>실거래 시작과 절대수익 목표 전환 - 측정을 바로잡은 한 달</h1>
+<p class="post-date"><time datetime="2026-11-01">2026-11-01</time></p>
+<p class="subtitle">성과 측정의 착시를 걷어내자 종목선택의 우위가 사실상 0으로 드러났고, 오너가 시스템 목표를 절대수익으로 다시 못박았다. 그 결정 위에서 실거래가 시작됐으며, 남은 한 달은 안전장치의 첫 실전 검증과 &quot;믿어도 되는 숫자인지&quot;를 기계가 따지게 만드는 규율로 채워졌다.</p><h2>한 달을 한 문장으로</h2>
+<p>11월은 장애 대응으로 시작해, 목표 자체를 다시 세우는 결정을 거쳐, 실거래와 측정 규율로 마무리됐습니다.</p>
+<p>표면의 소재는 매주 달랐습니다. 접속 차단, 인증 토큰, 야간 배치, 성과 리포트, 주문 집행, 캐시.</p>
+<p>하지만 한 달을 관통한 질문은 하나였습니다. 지금 눈앞에 보이는 숫자가 진짜인가, 아니면 착시이거나 잡음인가.</p>
+<h2>1단계 — 반만 고치지 않는 장애 대응</h2>
+<p>달의 초입은 운영 사고를 끝까지 추적하는 일로 채워졌습니다.</p>
+<p>거래소 접속이 막혀 매매 라운드 하나가 통째로 크래시했을 때, 증상만 덮지 않고 "어떤 예외든 정상적인 실패 상태로만 처리"하는 쪽으로 구조를 바꿨습니다. 크래시 대신 그날 데이터만 조용히 비고 나머지는 멈추지 않게요.</p>
+<p>재시작할 때마다 시세 API 인증 토큰이 서로를 무효화하던 현상도 처음엔 재시작 순서 문제로 보였지만, 다른 AI에게 코드 분석을 맡겨 진짜 원인을 좁혔습니다. 거부당하면 캐시를 다시 보지 않고 곧바로 새 토큰을 발급받는 구조라, 여러 프로세스가 서로를 끝없이 무효화하는 핑퐁이었습니다.</p>
+<p>야간 종목평가 배치가 밤새 멈춰 있던 사고는 타임아웃 없는 외부 호출 하나가 원인이었는데, 고친 뒤 "이걸로 충분한가"를 다시 물어 같은 유형의 숨은 구멍을 하나 더 막았습니다.</p>
+<p>이 시기의 공통점은 "애매하게 반만 고치고 넘어가지 않는다"였습니다. 수정은 끝이 아니라 안전망의 시작이라, 고친 뒤에는 사람이 기억해 재확인하는 대신 자동 점검을 깔아 뒀습니다.</p>
+<h2>2단계 — 측정을 바로잡자 목표가 바뀌었다</h2>
+<p>이 달의 진짜 전환점은 중순에 왔습니다.</p>
+<p>실계좌 <a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">성과 추적 리포트</a>(새 창)의 "지수 대비" 줄이 하락장에서 유독 심하게 마이너스로 찍히던 걸 파고들었더니, 실력 차이가 아니라 분자와 분모의 기간이 어긋난 착시였습니다.</p>
+<p>그래서 이 줄을 같은 보유 기간끼리 비교하는 종목선택 효과로 다시 정의했습니다. 정직하게 다시 재니 더 불편한 답이 나왔습니다.</p>
+<p>종목선택의 우위는 사실상 0이었고, 손실의 거의 전부는 종목이 아니라 시장 전체의 하락에서 온 것이었습니다.</p>
+<p>여기서 모순이 드러났습니다. "지수가 내려도 플러스"라는 바람과 "현금을 놀리지 않고 늘 풀로 투자한다"는 오래된 설계 원칙은 애초에 양립할 수 없었습니다.</p>
+<p>그래서 오너가 시스템의 성격을 다시 못박았습니다. 이건 연구용 장난감이 아니라 수익을 내기 위한 시스템이고, 성공 기준은 지수 대비가 아니라 매매비용을 다 빼고도 장기적으로 꾸준한 절대수익이라는 것입니다.</p>
+<p>같이 내려진 결정이 "현금을 놀리지 않는다"는 원칙의 폐기였습니다. 시장이 나쁠 때 노출을 줄이고 현금을 드는 건 이제 위반이 아니라 정상적인 선택지가 됐습니다.</p>
+<p>측정을 바로잡은 바로 다음 날 목표를 다시 세운 건 우연이 아닙니다. 정직하게 재지 않았다면 이 결정을 내릴 근거조차 없었을 테니까요.</p>
+<h2>3단계 — 바뀐 목표가 끌고 간 집행 작업</h2>
+<p>목표가 "비용을 줄이고 하락장에서 덜 잃는다"로 바뀌자, 손댈 레버가 한쪽으로 모였습니다. 매매 마찰을 줄이는 쪽입니다.</p>
+<p>실계좌에 장중 매매 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">필터</a>(새 창)를 넣어, 사려던 종목이 장중에 확 튀거나 팔려던 종목이 확 빠지면 잠깐 미루게 했습니다. 아침 첫 매수가 대금 타이밍 차이로 거부되던 것도 같은 라운드 안에서 한 번만 재시도하게 고쳤습니다.</p>
+<p>다만 이 과정에서 멀쩡한 로직도 틀린 입력 위에서는 틀린 결과를 낸다는 걸 거듭 배웠습니다. 필터의 기준값이던 전일 종가 정의가 한 포털에서 어느 시점부터 바뀌어 거래소 정규장 종가와 미묘하게 달랐고, 그 오염된 버전은 효과를 판정할 자격이 없어 미판정으로 종결하고 다시 사전등록했습니다.</p>
+<h2>4단계 — 실거래가 돌기 시작한 첫 주</h2>
+<p>하순에는 실제 돈이 오가는 자동매매가 장이 열린 날마다 한 바퀴씩 도는 첫 주가 왔습니다.</p>
+<p>첫 거래일은 뜻밖에 조용했는데, 그게 곧 역설을 남겼습니다. 거부도 미체결도 없는 좋은 날만 이어지면 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">안전장치</a>는 영영 실전 검증을 못 받습니다.</p>
+<p>그래서 믿음의 근거를 "실전에서 돌아봤다"에 두지 않기로 했습니다. 대신 발동했을 때 최악이 "아무것도 안 하고 사람을 부른다"가 되도록 설계해 두는 쪽에 걸었습니다.</p>
+<p>그 역설은 며칠 만에 현실이 됐습니다. 미체결 매도를 취소·재계획하는 경로가 처음 발동하자마자 거절당했고, 늦게 여는 날 막아둔 아침 타이머를 다시 켜는 순간 지나간 발화 시각이 즉시 실행되며 닫힌 시장에 주문이 나갔습니다.</p>
+<p>한 번도 안 울리던 경로는 늘 이렇게 작은 데서 삐끗합니다. 하지만 핵심 설계는 지켜졌습니다. 거절당한 경로는 혼자 더 사고팔지 않고 그 자리에 멈춰, 사람이 손으로 메울 틈을 줬습니다.</p>
+<p>반대편에서는 "좋아 보이지만 넣지 않기로" 접은 결정이 나란히 이어졌습니다. 리포트의 가격 값을 매매 규칙에 끌어 쓰는 안도, 최종 판단을 맡은 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">세 AI 역할</a>(새 창)에 추론 시간을 주는 안도, 사전에 못박은 기준을 넘지 못해 실거래에 넣지 않았습니다.</p>
+<h2>5단계 — 급하게 고친 것들을 한 번에 점검</h2>
+<p>실전에서 그때그때 막다 보니 전체를 다시 훑어본 적이 없었습니다. 그래서 2주치 변경분을 통째로 외부 코드리뷰에 맡겼습니다.</p>
+<p>결과는 치명적 결함 0건, 중요 결함 여러 건이었고, 그 대부분이 급하게 고친 집행 계층에 몰려 있었습니다. 실제로는 나가지 않은 주문까지 합산해 헛울리던 정합 가드, 접수를 체결로 착각하던 리포트 같은 것들을 하루 만에 걷어냈습니다.</p>
+<p>연구 쪽에서는 "결과를 보고 기준을 고치고 싶은 유혹"을 아예 봉쇄하는 사전등록을 방법론으로 정식화했습니다. 합격선과 코드·데이터 버전을 해시로 동결해, 결과가 마음에 안 들어도 손대면 해시가 안 맞게 만든 것입니다.</p>
+<p>규율의 효과는 바로 나타났습니다. 사전등록으로 돌린 사건연구 한 건이 합격선에 못 미치자, 예전 같으면 "창을 바꿔볼까" 하며 붙잡았겠지만 이번엔 그냥 종결했습니다.</p>
+<h2>마지막 — 믿어도 되는 숫자인지를 기계가 따지게</h2>
+<p>달의 끝에서 이 모든 흐름이 하나로 꿰어지는 사고가 있었습니다.</p>
+<p>사전등록해 돌리던 연구 한 건이 실제보다 좋게 나왔는데, 원인은 모델이 아니라 캐시였습니다. 판정에 쓰는 중간 데이터가 원천보다 낡은 채 읽혔는데, 낡은 파일이든 새 파일이든 똑같이 잘 읽히니 아무 에러도 나지 않았습니다.</p>
+<p>그래서 캐시를 직접 읽던 다섯 군데에 "원천보다 낡으면 그 자리에서 다시 만들고, 그래도 안 되면 시끄럽게 멈춘다"는 검사를 공유 헬퍼로 걸었습니다. 조용히 틀린 답을 내놓는 대신, 사람이 알아채게 멈춰 서는 쪽을 택한 것입니다.</p>
+<p>마침 판정을 앞둔 연구가 이 사고와 겹쳐 있었는데, 사전등록해 둔 보조 조건이 발화해 규칙대로 롤백했습니다. 미리 정한 선이 있으면, 좋아 보이는 수치가 캐시 탓이든 운 탓이든 흔들리지 않고 닫을 수 있습니다.</p>
+<p>같은 날 테스트가 실제 증권사에 네트워크로 닿거나 운영 장부 DB를 직접 열던 격리 결함 두 건도 막았습니다. 소재는 달라도 전부 "내가 보고 있다고 믿는 그 숫자가 정말 그 숫자인가"가 몰래 깨지던 자리였습니다.</p>
+<h2>이번 달을 관통한 것</h2>
+<p>11월은 "새 기능을 더한 달"이 아니라 "믿음의 근거를 바로 세운 달"이었습니다.</p>
+<p>측정을 바로잡지 않았다면 하락장의 손실을 종목선택 실패로 오해한 채 엉뚱한 신호를 계속 깎고 있었을 겁니다. 벤치마크를 고치고 나서야 목표를 절대수익으로 다시 세울 수 있었고, 그 결정이 집행과 측정 작업을 한 달 내내 끌고 갔습니다.</p>
+<p>실거래에 돈이 붙은 뒤로는 질문이 달라졌습니다. "무엇을 더 넣을까"보다 "이미 한 일이 맞았는지, 지금 보는 숫자를 믿어도 되는지"를 기계가 스스로 따지게 만드는 일에 시간을 더 쓰게 됐습니다.</p>
+<p>가장 몸에 붙이기 어려운 습관은 결국 하나였습니다. 결과를 보기 전에 기준을 얼려두고, 검출할 수 없는 건 "없다"가 아니라 "지금은 잴 수 없다"로 남겨두는 것.</p>
+</article>
+<p class="tags"><a href="../../../tags/%ED%80%80%ED%8A%B8/">#퀀트</a> <a href="../../../tags/%EC%9E%90%EB%8F%99%EB%A7%A4%EB%A7%A4/">#자동매매</a> <a href="../../../tags/%EC%A0%88%EB%8C%80%EC%88%98%EC%9D%B5/">#절대수익</a> <a href="../../../tags/%EC%8B%A4%EA%B1%B0%EB%9E%98/">#실거래</a> <a href="../../../tags/%EC%B8%A1%EC%A0%95%EA%B7%9C%EC%9C%A8/">#측정규율</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-11/2026-11-30_devlog/">묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-11/2026-11-22_weekly/">실거래 첫 주 - 안전장치가 하나씩 처음 작동하고, 안 쓰기로 한 것들</a></li><li><a href="../../../devlog/2026-11/2026-11-15_weekly/">성과 측정 교정과 목표 재정의 - 절대수익 전환과 집행 레이어 정비</a></li><li><a href="../../../devlog/2026-11/2026-11-11_devlog/">자동매매 시스템 목표 확정 - 절대수익 연 10%, 상시 풀투자 원칙 폐기</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
