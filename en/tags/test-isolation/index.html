@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #test isolation | Quant Bot Devlog</title>
-<meta name="description" content="3 posts tagged &#x27;test isolation&#x27;.">
+<meta name="description" content="4 posts tagged &#x27;test isolation&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/test-isolation/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #test isolation">
-<meta property="og:description" content="3 posts tagged &#x27;test isolation&#x27;.">
+<meta property="og:description" content="4 posts tagged &#x27;test isolation&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/test-isolation/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #test isolation", "description": "3 posts tagged 'test isolation'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/test-isolation/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #test isolation", "description": "4 posts tagged 'test isolation'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/test-isolation/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,9 +43,10 @@
 
 <article>
 <h1>Posts tagged #test isolation</h1>
-<p class="subtitle">3 posts tagged &#x27;test isolation&#x27;.</p>
+<p class="subtitle">4 posts tagged &#x27;test isolation&#x27;.</p>
 <ul>
 <li><a href="../../../en/postmortems/2026-09-12_test-cleanup-killed-production-process/">When a Test Cleanup Step Killed a Production Process</a><div class="sub">A pattern-matched kill command that collided with production naming, and an error classifier that only looked at a substring, together produced a completely wrong diagnosis</div></li>
+<li><a href="../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a><div class="sub">A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that read that cache directly: if it&#x27;s older than its source, stop. I also closed two test-isolation defects where tests reached the real broker and the production ledger DB.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-12_devlog/">Intraday Trade Filter Fixed to Use the Regular-Session Close - A Portal&#x27;s Daily-Bar Close Definition Had Changed</a><div class="sub">The intraday filter I added to the live account yesterday was judging spikes and drops against a wrong reference (the prior-day close). A portal&#x27;s daily-bar &quot;close&quot; had started including after-hours trades, so I recut it to use the broker API&#x27;s regular-session close as v1.1. The same day, a regression run accidentally fired six real notifications.</div></li>
 <li><a href="../../../en/devlog/2026-09/2026-09-04_devlog/">Closing Out Yesterday&#x27;s Workaround and Two Misfiring Bugs</a><div class="sub">Fixed the hardcoding that blocked manual trading rounds at the root, and tracked down why a ledger-contamination bug recurred and why an overnight recovery guard kept misfiring</div></li>
 </ul>

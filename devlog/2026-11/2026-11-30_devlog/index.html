@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다 | 퀀트봇 개발일지</title>
+<meta name="description" content="판정용 중간 데이터가 원천보다 낡은 채 읽혀 연구 결과가 실제보다 좋게 나온 오보를 겪고, 그 데이터를 직접 읽는 다섯 곳에 &quot;원천보다 낡으면 멈춘다&quot;는 검사를 넣었다. 더불어 테스트가 실제 증권사·운영 DB에 닿던 격리 결함 두 건도 막았다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다">
+<meta property="og:description" content="판정용 중간 데이터가 원천보다 낡은 채 읽혀 연구 결과가 실제보다 좋게 나온 오보를 겪고, 그 데이터를 직접 읽는 다섯 곳에 &quot;원천보다 낡으면 멈춘다&quot;는 검사를 넣었다. 더불어 테스트가 실제 증권사·운영 DB에 닿던 격리 결함 두 건도 막았다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다", "description": "판정용 중간 데이터가 원천보다 낡은 채 읽혀 연구 결과가 실제보다 좋게 나온 오보를 겪고, 그 데이터를 직접 읽는 다섯 곳에 \"원천보다 낡으면 멈춘다\"는 검사를 넣었다. 더불어 테스트가 실제 증권사·운영 DB에 닿던 격리 결함 두 건도 막았다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-11-30"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-11/2026-11-30_devlog/">Read in English</a></p>
+<article>
+<h1>묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다</h1>
+<p class="post-date"><time datetime="2026-11-30">2026-11-30</time></p>
+<p class="subtitle">판정용 중간 데이터가 원천보다 낡은 채 읽혀 연구 결과가 실제보다 좋게 나온 오보를 겪고, 그 데이터를 직접 읽는 다섯 곳에 &quot;원천보다 낡으면 멈춘다&quot;는 검사를 넣었다. 더불어 테스트가 실제 증권사·운영 DB에 닿던 격리 결함 두 건도 막았다.</p><h2>좋게 나온 수치가 사실은 묵은 데이터였다</h2>
+<p>며칠 전 사전등록해 돌리던 연구 한 건의 중간 판정에서, 결과가 실제보다 좋게 나오는 일이 있었습니다.</p>
+<p>원인은 모델이 아니라 캐시였습니다. 판정에 쓰는 중간 데이터 뭉치를 매번 새로 계산하지 않고 파일로 캐싱해 두는데, 그 캐시가 원천 데이터보다 낡은 채로 읽혔습니다.</p>
+<p>즉 어제까지의 세상을 담은 중간 파일을, 오늘 기준으로 판정하는 코드가 그대로 믿어버린 것입니다. 숫자는 멀쩡해 보이지만 실제와는 다른 결과였습니다.</p>
+<h2>조용히 틀리는 대신 시끄럽게 멈추게</h2>
+<p>이런 오류의 고약한 점은 아무 에러도 안 난다는 것입니다. 낡은 파일이든 새 파일이든 똑같이 잘 읽히니까요.</p>
+<p>그래서 캐시를 직접 읽는 자리마다 "이 파일이 원천보다 낡았는가"를 먼저 따지게 했습니다. 낡았으면 그 자리에서 다시 만들고, 재생성조차 기준에 못 미치면 0이 아닌 코드로 프로세스를 끝내 버립니다.</p>
+<p>말하자면 조용히 틀린 답을 내놓는 대신, 시끄럽게 멈춰 서서 사람이 알아채게 만드는 쪽을 택한 것입니다.</p>
+<p>같은 패턴이 곳곳에 흩어져 있어서, 캐시를 직접 읽던 다섯 군데를 찾아 공유 헬퍼 하나로 같은 검사를 걸었습니다. 한 곳만 고치면 다음 번엔 검사 없는 여섯 번째 자리에서 똑같이 당할 테니까요.</p>
+<h2>그 오보가 뒤집은 연구 판정</h2>
+<p>이 캐시 사고는 마침 판정을 앞둔 연구 한 건과 겹쳐 있었습니다. 종목을 고르는 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">판단 모델</a>(새 창) 쪽에서, 보유 종목을 언제 내보낼지의 규칙을 바꿔보는 실험이었습니다.</p>
+<p>사전등록한 합격선은 수익 숫자만이 아니었습니다. "주문이 끝까지 안 채워지는 비율"이나 "쓰지 못하고 묵히는 현금"이 일정 선을 넘으면 그 자체로 탈락이라는 조건도 미리 박아뒀습니다.</p>
+<p>판정해 보니 그 보조 조건들이 발화했습니다. 규칙상 롤백이었고, 원래 설정으로 되돌렸습니다.</p>
+<p>지난주 weekly에 적었던 "결과를 보기 전에 기준을 못박는다"가 이번엔 되돌리는 쪽으로 작동한 셈입니다. 좋아 보이는 수치가 캐시 때문이든 운 때문이든, 미리 정한 선이 있으면 흔들리지 않고 닫을 수 있습니다.</p>
+<h2>테스트가 실제 증권사에 닿고 있었다</h2>
+<p>같은 날 다른 갈래로, <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창)의 테스트 격리 결함 두 건을 막았습니다.</p>
+<p>하나는 테스트를 돌리는 중에 실제 증권사로 네트워크 요청이 나가고 인증 토큰까지 발급받을 수 있었다는 것입니다. 테스트란 바깥세상과 끊긴 채 코드 논리만 확인해야 하는데, 그 경계가 새고 있었습니다.</p>
+<p>막는 방법은 테스트 공통 설정에서 실 증권사로 향하는 통로 자체를 전역으로 차단하는 것이었습니다. 혹시라도 격리를 빠뜨린 테스트가 있으면, 조용히 밖으로 나가는 대신 차단벽에 부딪혀 실패하도록요.</p>
+<p>다른 하나는 안전장치를 검증하는 테스트가 운영에서 쓰는 장부 DB 파일을 직접 열고 있던 것입니다. 테스트가 운영 데이터를 건드리면 둘 다 오염될 수 있어서, 테스트 전용 복사본을 보도록 떼어냈습니다.</p>
+<h2>하나로 꿰어지는 오늘</h2>
+<p>캐시 신선도 검사, 사전등록 판정, 테스트 격리. 소재는 달라 보여도 오늘 한 일은 결국 하나였습니다.</p>
+<p>"내가 지금 보고 있는 이 숫자가, 정말 내가 보고 있다고 믿는 그 숫자인가." 낡은 캐시도, 운 좋게 넘긴 합격선도, 실제 증권사에 닿은 테스트도, 전부 그 믿음이 몰래 깨지던 자리였습니다.</p>
+<p>실거래에 돈이 붙은 뒤로는, 새 기능을 더하는 것보다 이렇게 "믿어도 되는 숫자인지"를 기계가 스스로 따지게 만드는 일에 시간을 더 쓰고 있습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%EC%95%88%EC%A0%84%EC%9E%A5%EC%B9%98/">#안전장치</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-11/2026-11-29_weekly/">집행 계층 코드리뷰와 연구 사전등록 - 급하게 고친 것들을 한 번에 점검한 주</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-11/2026-11-29_weekly/">집행 계층 코드리뷰와 연구 사전등록 - 급하게 고친 것들을 한 번에 점검한 주</a></li><li><a href="../../../devlog/2026-11/2026-11-26_devlog/">코드리뷰로 찾은 집행 계층 결함들 - 거짓 경보와 주문 취소 순서</a></li><li><a href="../../../devlog/2026-11/2026-11-24_devlog/">미체결 주문 자동 취소와 거래량 없는 종목의 묵은 가격 처리 - 실계좌 첫 작동</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>

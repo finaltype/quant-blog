@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #measurement discipline | Quant Bot Devlog</title>
-<meta name="description" content="5 posts tagged &#x27;measurement discipline&#x27;.">
+<meta name="description" content="6 posts tagged &#x27;measurement discipline&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/measurement-discipline/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #measurement discipline">
-<meta property="og:description" content="5 posts tagged &#x27;measurement discipline&#x27;.">
+<meta property="og:description" content="6 posts tagged &#x27;measurement discipline&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/measurement-discipline/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #measurement discipline", "description": "5 posts tagged 'measurement discipline'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/measurement-discipline/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #measurement discipline", "description": "6 posts tagged 'measurement discipline'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/measurement-discipline/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,8 +43,9 @@
 
 <article>
 <h1>Posts tagged #measurement discipline</h1>
-<p class="subtitle">5 posts tagged &#x27;measurement discipline&#x27;.</p>
+<p class="subtitle">6 posts tagged &#x27;measurement discipline&#x27;.</p>
 <ul>
+<li><a href="../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a><div class="sub">A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that read that cache directly: if it&#x27;s older than its source, stop. I also closed two test-isolation defects where tests reached the real broker and the production ledger DB.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a><div class="sub">I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the research side I froze pass bars, code, and data with hashes so the criteria can&#x27;t be edited even after seeing results.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-22_weekly/">First Week of Live Trading - Safety Mechanisms Fire for the First Time, and Things We Chose Not to Ship</a><div class="sub">During the first week of real-money automated trading, the safety mechanisms got their first live test as they fired and misfired one by one, while on the other side a string of &quot;looks good, not shipping it&quot; decisions piled up</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-17_devlog/">Price-Based Trading Rules All Failed the Backtest - Switching to an Order-Free Forward Recorder</a><div class="sub">I spent a whole day backtesting whether the price fields in my recommendation reports (entry, stop, target) could squeeze out more return, and every rule I judged fell short of the bar. So instead of putting any of them into live trading, I stood up an order-free forward recorder to judge them months from now. This is that process, plus a pre-registration rule I caught myself breaking.</div></li>

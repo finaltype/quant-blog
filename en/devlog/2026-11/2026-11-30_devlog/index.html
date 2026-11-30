@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stale cache made a result look better than it was - adding freshness checks in five places | Quant Bot Devlog</title>
+<meta name="description" content="A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-30_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-11/2026-11-30_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A stale cache made a result look better than it was - adding freshness checks in five places">
+<meta property="og:description" content="A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-30_devlog/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A stale cache made a result look better than it was - adding freshness checks in five places", "description": "A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-11/2026-11-30_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-11-30"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-11/2026-11-30_devlog/">한국어로 보기</a></p>
+<article>
+<h1>A stale cache made a result look better than it was - adding freshness checks in five places</h1>
+<p class="post-date"><time datetime="2026-11-30">2026-11-30</time></p>
+<p class="subtitle">A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that read that cache directly: if it&#x27;s older than its source, stop. I also closed two test-isolation defects where tests reached the real broker and the production ledger DB.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>The good number was actually stale data</h2>
+<p>A few days ago, one of the pre-registered research runs produced a mid-run verdict that looked better than reality.</p>
+<p>The cause wasn't the model — it was the cache. The judgment uses a chunk of intermediate data that I cache to a file instead of recomputing every time, and that cache was read while older than the source data.</p>
+<p>So a file holding yesterday's version of the world was trusted as-is by code judging against today. The numbers looked fine, but they described a different world.</p>
+<h2>Fail loud instead of quietly wrong</h2>
+<p>The nasty part of this kind of error is that nothing throws. A stale file and a fresh one read exactly the same.</p>
+<p>So at each spot that reads the cache directly, I made it first ask: is this file older than its source? If it is, regenerate it on the spot — and if even the regenerated version falls short of the bar, exit the process with a non-zero code.</p>
+<p>In other words, instead of quietly returning a wrong answer, it now stops loudly so a human notices.</p>
+<p>The same pattern was scattered around, so I found all five places that read the cache directly and wired them to one shared helper running the same check. Fix just one, and the next time you'd get bitten the same way at a sixth place with no check.</p>
+<h2>The misreport that reversed a verdict</h2>
+<p>This cache incident happened to overlap with a research run that was due for judgment. It was an experiment in the <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">stock-picking model</a>(new tab) — changing the rule for when a held position gets dropped.</p>
+<p>The pre-registered bar wasn't just a profit number. I'd also nailed down conditions like "if the share of orders that never fill" or "the cash left sitting unused" crosses a line, that alone is a failure.</p>
+<p>When judged, those secondary conditions fired. By the rules that meant a rollback, so I reverted to the original setting.</p>
+<p>The "nail down the bar before you see the result" idea I wrote about in last week's weekly worked this time in the reverting direction. Whether a good-looking number comes from a stale cache or from luck, a line fixed in advance lets you close it without wavering.</p>
+<h2>The tests were reaching the real broker</h2>
+<p>On a separate track the same day, I closed two test-isolation defects in the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order execution and safety layer</a>(new tab).</p>
+<p>One was that, mid-test, a network request could actually go out to the real broker and even obtain an auth token. A test is supposed to run cut off from the outside world, verifying only the code's logic — and that boundary was leaking.</p>
+<p>The fix was to block the path to the real broker globally in the shared test setup. That way, if any test ever misses its own isolation, it hits the wall and fails instead of quietly going out.</p>
+<p>The other was that a test verifying a safety mechanism was opening the ledger DB file used in production directly. A test touching production data can corrupt both, so I split it off to look at a test-only copy.</p>
+<h2>It all threads into one thing</h2>
+<p>Cache freshness checks, pre-registered verdicts, test isolation. The topics look different, but today's work was ultimately one thing.</p>
+<p>"Is this number I'm looking at really the number I think I'm looking at?" The stale cache, the bar cleared by luck, the test that reached the real broker — each was a spot where that assumption was quietly breaking.</p>
+<p>Since real money got attached to live trading, I've been spending more time on making the machine check for itself whether a number can be trusted than on adding new features.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a> <a href="../../../../en/tags/measurement-discipline/">#measurement discipline</a> <a href="../../../../en/tags/test-isolation/">#test isolation</a> <a href="../../../../en/tags/safety/">#safety</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/postmortems/2026-09-12_test-cleanup-killed-production-process/">When a Test Cleanup Step Killed a Production Process</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>
