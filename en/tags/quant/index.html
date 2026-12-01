@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #quant | Quant Bot Devlog</title>
-<meta name="description" content="133 posts tagged &#x27;quant&#x27;.">
+<meta name="description" content="134 posts tagged &#x27;quant&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/quant/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #quant">
-<meta property="og:description" content="133 posts tagged &#x27;quant&#x27;.">
+<meta property="og:description" content="134 posts tagged &#x27;quant&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/quant/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #quant", "description": "133 posts tagged 'quant'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/quant/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #quant", "description": "134 posts tagged 'quant'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/quant/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,7 +43,7 @@
 
 <article>
 <h1>Posts tagged #quant</h1>
-<p class="subtitle">133 posts tagged &#x27;quant&#x27;.</p>
+<p class="subtitle">134 posts tagged &#x27;quant&#x27;.</p>
 <ul>
 <li><a href="../../../en/postmortems/2026-09-08_qwen-moe-heterogeneous-gpu-serving/">Qwen3.8-Flash-Next Review - Running It on an RTX 5090 + R9700 Pair</a><div class="sub">Three quantization swaps and sixteen rounds of advice later, the story of a local model swap that shipped to production</div></li>
 <li><a href="../../../en/postmortems/2026-08-29_swallowed-exception-silent-failure/">The except Clause That Failed Silently - A New Module That Did Nothing for 8 Days</a><div class="sub">A single except line meant to quietly skip cache corruption also swallowed the case where the dependency library wasn&#x27;t even installed</div></li>
@@ -60,6 +60,7 @@
 <li><a href="../../../en/e1_weekly/2026/2026-09-09_weekly/">Live Account Auto-Trading Weekly Report</a><div class="sub">This week&#x27;s live-account snapshot, told through position weights and the NAV index</div></li>
 <li><a href="../../../en/e1_weekly/2026/2026-09-04_weekly/">Live Account Auto-Trading Weekly Report</a><div class="sub">This week&#x27;s live-account snapshot, told through position weights and the NAV index</div></li>
 <li><a href="../../../en/e1_weekly/2026/2026-08-28_weekly/">Live Account Auto-Trading Weekly Report</a><div class="sub">This week&#x27;s live-account snapshot, told through position weights and the NAV index</div></li>
+<li><a href="../../../en/devlog/2026-12/2026-12-01_devlog/">Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means</a><div class="sub">The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about whether past and present could still be measured with the same ruler. I excluded them on the production path only and left the research/measurement path untouched. I also fixed a report that hid the real drawdown behind a smaller number.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11_monthly/">Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement</a><div class="sub">Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined the system&#x27;s goal as absolute return. Live trading started on top of that decision, and the rest of the month went into the first live tests of the safety mechanisms and into making machines check whether a number can be trusted.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a><div class="sub">A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that read that cache directly: if it&#x27;s older than its source, stop. I also closed two test-isolation defects where tests reached the real broker and the production ledger DB.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a><div class="sub">Two weeks after going live, I handed the whole batch of recent changes to an external code review, got 8 important defects and 26 improvement suggestions, and folded them all in within a day. I fixed a bug where failed orders were summed into a reconciliation alarm, and a race between canceling unfilled orders and claiming buy slots.</div></li>

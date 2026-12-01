@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means | Quant Bot Devlog</title>
+<meta name="description" content="The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about wh…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-01_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-01_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-01_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-01_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means">
+<meta property="og:description" content="The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about wh…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-01_devlog/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Excluding a whole corporate group from the trading universe - without changing what \"performance\" means", "description": "The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn't about deleting a ticker — it was about wh…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-01_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-01"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-01_devlog/">한국어로 보기</a></p>
+<article>
+<h1>Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means</h1>
+<p class="post-date"><time datetime="2026-12-01">2026-12-01</time></p>
+<p class="subtitle">The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about whether past and present could still be measured with the same ruler. I excluded them on the production path only and left the research/measurement path untouched. I also fixed a report that hid the real drawdown behind a smaller number.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>The owner asked to drop a whole group's affiliates</h2>
+<p>Today the owner handed me a different kind of request: remove every affiliate of one large corporate group from the trading candidate list.</p>
+<p>It wasn't because they were performing badly — it was a discretionary call. The bot wasn't even holding any of them right now, so no forced liquidation was needed.</p>
+<p>The catch was that this wasn't just "delete them from the list and move on."</p>
+<h2>The hard part wasn't dropping tickers — it was measurement</h2>
+<p>This system runs on top of a <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">pipeline that picks stocks</a>(new tab). At its entrance sits the candidate list — the universe of stocks that can be traded.</p>
+<p>Pull one group's affiliates out of there and today's trading changes. But what worried me more was the comparison with the past.</p>
+<p>This bot tracks performance over a long horizon to see whether the strategy beats the index. If you change the very definition of what's tradable partway through, the record from before the change and the record after can no longer be measured with the same ruler.</p>
+<p>It's like swapping the ruler and then arguing about whether someone got taller or shorter.</p>
+<h2>Exclude in production, measure as before</h2>
+<p>So instead of touching it right away, I first had a separate AI review whether this exclusion would contaminate the long-term data. The conclusion leaned toward no — the definition of the verdict wouldn't meaningfully change.</p>
+<p>The key was to <strong>apply the exclusion only on the production path and leave the research/measurement path alone</strong>. The side that actually sends orders drops those stocks; the side that reconstructs past performance keeps computing as if the world hadn't changed.</p>
+<p>That way I keep both the operational decision ("we don't buy this group from today") and the measurement requirement ("compare past and present on the same basis").</p>
+<p>I bolted a few safety pieces onto this. The excluded names are written to their own ledger, and if an excluded name ever overlaps with something already held, an alert fires.</p>
+<p>The research runs I'd already pre-registered got a notice stamped in — "the production universe changed as of this point" — so that when those runs are judged later, the change is accounted for. I also wrote a section into the rules doc on when and under what conditions a discretionary call like this should be revisited.</p>
+<h2>Along the way: the drawdown number was hiding the real drawdown</h2>
+<p>The same day, I noticed something off in the performance <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">report</a>(new tab). The max drawdown — the deepest drop from a peak — was reading far smaller than it felt.</p>
+<p>The cause wasn't the math; it was the window. A while ago I'd reset the performance-tracking baseline once, and the report was measuring drawdown only over the span since that reset.</p>
+<p>The deepest drop sat outside that window, so a drawdown that was actually much deeper was masked by a small number.</p>
+<p>The fix was simple. Instead of deleting the short-window figure, I had it show the full-period drawdown (adjusted for deposits and withdrawals) right alongside it. Better to see all the way down to the worst stretch than to keep one flattering number.</p>
+<h2>Making the ledger cost things exactly</h2>
+<p>The last thread was on the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order-execution and safety layer</a>(new tab).</p>
+<p>The cash in the bot's internal ledger was drifting slightly from the real brokerage balance. The reason was that costs were being approximated as a flat ratio.</p>
+<p>Real trades carry commissions and taxes, and those come with rounding rules that differ by market. Those tiny differences pile up and the ledger cash slowly floats away from reality.</p>
+<p>So I made the ledger-side cost model compute the way the brokerage actually does. On top of that, when crediting sale proceeds back toward the next buying power, I switched from the gross amount to the net — after subtracting tax and fees.</p>
+<p>Credit the gross and you fool yourself into treating not-yet-paid costs as spendable cash, which can even push the ledger cash negative. Only money you can actually spend should count as money you can spend.</p>
+<h2>What today had in common</h2>
+<p>Three threads, different subjects, but the same story underneath. Whether changing what's tradable, displaying a drawdown, or crediting cash, the work was about protecting one thing: is the number I'm looking at real?</p>
+<p>Making things look good is easy. Just look at a short window, skip some costs, or quietly shift a definition.</p>
+<p>"Nail the bar down before you see the result," which I wrote in yesterday's weekly, did its job again today — in the same spot.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a> <a href="../../../../en/tags/measurement-discipline/">#measurement discipline</a> <a href="../../../../en/tags/safety/">#safety</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-11/2026-11_monthly/">Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a></li><li><a href="../../../../en/devlog/2026-11/2026-11_monthly/">Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

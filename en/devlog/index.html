@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Devlog | Quant Bot Devlog</title>
-<meta name="description" content="All Devlog posts (125)">
+<meta name="description" content="All Devlog posts (126)">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/">
 <link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/">
 <link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/">
 <link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Devlog">
-<meta property="og:description" content="All Devlog posts (125)">
+<meta property="og:description" content="All Devlog posts (126)">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Devlog", "description": "All Devlog posts (125)", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Devlog", "description": "All Devlog posts (126)", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -46,8 +46,9 @@
 <p class="lang-switch"><a href="../../devlog/">한국어로 보기</a></p>
 <article>
 <h1>Devlog</h1>
-<p class="subtitle">All Devlog posts (125)</p>
+<p class="subtitle">All Devlog posts (126)</p>
 <ul>
+<li><a href="../../en/devlog/2026-12/2026-12-01_devlog/">Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means</a><div class="sub">The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about whether past and present could still be measured with the same ruler. I excluded them on the production path only and left the research/measurement path untouched. I also fixed a report that hid the real drawdown behind a smaller number.</div></li>
 <li><a href="../../en/devlog/2026-11/2026-11_monthly/">Live Trading Begins and the Goal Shifts to Absolute Return - A Month Spent Fixing Measurement</a><div class="sub">Once the illusions in performance measurement were stripped away, the stock-selection edge turned out to be essentially zero, and the owner redefined the system&#x27;s goal as absolute return. Live trading started on top of that decision, and the rest of the month went into the first live tests of the safety mechanisms and into making machines check whether a number can be trusted.</div></li>
 <li><a href="../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a><div class="sub">A cached intermediate was read while older than its source, making a research result look better than reality. I added checks in all five places that read that cache directly: if it&#x27;s older than its source, stop. I also closed two test-isolation defects where tests reached the real broker and the production ledger DB.</div></li>
 <li><a href="../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a><div class="sub">I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the research side I froze pass bars, code, and data with hashes so the criteria can&#x27;t be edited even after seeing results.</div></li>
