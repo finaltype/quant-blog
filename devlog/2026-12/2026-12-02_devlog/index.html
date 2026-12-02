@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포 | 퀀트봇 개발일지</title>
+<meta name="description" content="전일 종가가 기준이던 매수·매도 주문 트리거를 &quot;지수 대비 상대 움직임 + 상승/하락 국면&quot;으로 바꿔 장중에 적용했다. 바꾸기 전에 성과 판정 스크립트와 점검 타이머부터 먼저 커밋해, 결과를 보고 나서 기준을 손대는 일이 없게 했다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-02_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-02_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-02_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-02_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포">
+<meta property="og:description" content="전일 종가가 기준이던 매수·매도 주문 트리거를 &quot;지수 대비 상대 움직임 + 상승/하락 국면&quot;으로 바꿔 장중에 적용했다. 바꾸기 전에 성과 판정 스크립트와 점검 타이머부터 먼저 커밋해, 결과를 보고 나서 기준을 손대는 일이 없게 했다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-02_devlog/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포", "description": "전일 종가가 기준이던 매수·매도 주문 트리거를 \"지수 대비 상대 움직임 + 상승/하락 국면\"으로 바꿔 장중에 적용했다. 바꾸기 전에 성과 판정 스크립트와 점검 타이머부터 먼저 커밋해, 결과를 보고 나서 기준을 손대는 일이 없게 했다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-02_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-02"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-02_devlog/">Read in English</a></p>
+<article>
+<h1>매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포</h1>
+<p class="post-date"><time datetime="2026-12-02">2026-12-02</time></p>
+<p class="subtitle">전일 종가가 기준이던 매수·매도 주문 트리거를 &quot;지수 대비 상대 움직임 + 상승/하락 국면&quot;으로 바꿔 장중에 적용했다. 바꾸기 전에 성과 판정 스크립트와 점검 타이머부터 먼저 커밋해, 결과를 보고 나서 기준을 손대는 일이 없게 했다.</p><h2>전일 종가가 기준이던 주문 트리거를 지수 대비로 바꿨다</h2>
+<p>오늘의 큰 줄기는 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창)에 있는 매매 필터를 손본 일이었습니다.</p>
+<p>이 필터는 "언제 실제로 매수·매도 주문을 내보낼지"를 거르는 장치입니다. 종목을 고르는 건 앞단 판단 파이프라인이 하고, 이 필터는 그 뒤에서 "지금 이 가격에 주문을 넣을까, 조금 더 기다릴까"를 판정합니다.</p>
+<p>그동안은 그 판정 기준이 전일 종가 대비 움직임이었습니다. 어제 종가에서 얼마나 움직였는지를 보고 선을 긋는 방식입니다.</p>
+<p>문제는 시장 전체가 크게 출렁이는 날입니다. 지수가 통째로 밀려 내려간 날이라면, 어떤 종목이 전일 대비 빠진 것이 그 종목 고유의 약세인지, 그냥 시장을 따라 내려간 것인지를 전일 종가만 봐서는 구분하지 못합니다.</p>
+<p>그래서 기준선을 지수 대비 상대 움직임으로 바꿨습니다. 그리고 지수가 오르는 국면과 내리는 국면에서 선을 다르게 두게 했습니다.</p>
+<p>같은 날 발생할 수 있는 예외도 함께 막았습니다. 판정 시점에 지수 값을 못 읽는 경우(결측·비정상값·너무 오래된 값 등)에는 예전의 절대 기준으로 안전하게 되돌아가고, 그 사실을 하루 한 번 경보로 남기게 했습니다. 혹시 새 규칙이 문제를 일으키면 플래그 하나로 즉시 원래 방식으로 되돌릴 수 있게 원복 스위치도 달았습니다.</p>
+<p>(구체적인 선의 폭이나 국면 구분 숫자는 비공개입니다.)</p>
+<h2>결과를 보기 전에 판정 스크립트부터 커밋했다</h2>
+<p>오너가 이 변경을 오늘 장중에 바로 적용하라고 지시했습니다. 장이 열려 있는 동안 실거래 경로의 규칙을 바꾸는 일이라, 순서가 중요했습니다.</p>
+<p>그래서 필터를 켜기 전에 먼저 두 가지를 커밋했습니다. 하나는 이 변경이 기존 방식보다 나았는지를 나중에 재볼 성과 판정 스크립트, 다른 하나는 매일 정해진 시각에 상태를 자동 점검하는 타이머입니다.</p>
+<p>판정 스크립트를 결과가 나오기 전에 먼저 박아둔 게 핵심입니다. 성과를 보고 나서 "이렇게 재면 더 좋아 보이네" 하고 잣대를 맞추는 일을 원천 차단하려는 겁니다.</p>
+<p>바꾸기 전에는 과거 구간에 여러 변형안을 소급해서 돌려봤고, 외부 자문용으로 다른 AI에게도 몇 차례 의견을 물었습니다. 현행보다 확실히 나은 조합이 보이지 않아, 변형을 남발하는 대신 오너가 정한 방향 하나로 좁혀 적용했습니다.</p>
+<p>어제 weekly에 적었던 "결과를 보기 전에 기준을 못박는다"가 오늘 그대로 작동한 셈입니다.</p>
+<h2>겸해서: 조기 랭킹 동결이 재부팅 때문에 어긋났다</h2>
+<p>같은 날 아침, <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">종목을 고르는 판단 파이프라인</a>(새 창) 쪽에서 작은 사고가 하나 있었습니다.</p>
+<p>이 봇은 장 시작 전에 그날 쓸 랭킹을 한 번 "동결"해 둡니다. 그런데 새벽에 기기가 한 번 재부팅됐고, 그 바람에 랭킹을 계산하는 작업의 주기 격자가 통째로 밀렸습니다.</p>
+<p>동결하려는 시점에 보니 캐시가 기준보다 "조금 묵은" 상태였습니다. 그래서 "유효한 랭킹 캐시가 없다"고 판단해 동결에 실패했고, 오너가 수동으로 다시 돌려야 했습니다.</p>
+<p>얄궂은 건 캐시 내용 자체는 멀쩡했다는 점입니다. 최신 데이터로 제대로 계산된 랭킹이었는데, 다만 파일에 적힌 시각만 기준보다 오래됐던 겁니다.</p>
+<p>원인은 "몇 시간 지났는가(나이)"라는 잣대가 "내용이 신선한가"를 대리하도록 믿고 있었다는 데 있습니다. 평소에는 그 둘이 같이 움직이지만, 재부팅으로 시계만 어긋나니 내용은 그대로인데 나이만 늙어버린 겁니다.</p>
+<p>고친 방향은 이렇습니다. 캐시가 그날의 최신 신호 파일 이후에 계산된 것이 확인될 때만 허용 나이를 넉넉히 넓혀주고, 그게 확인되지 않으면 예전처럼 빡빡한 기본값으로 되돌아갑니다.</p>
+<p>즉 "시각이 오래됐다"는 이유 하나만으로 멀쩡한 캐시를 버리지 않되, "내용이 최신임"을 직접 확인했을 때만 그 관용을 베푸는 식입니다. 확인이 안 되면 느슨하게 풀어주는 게 아니라 오히려 더 보수적으로(fail-closed) 막는 원칙은 그대로 뒀습니다.</p>
+<h2>오늘의 공통점</h2>
+<p>큰 줄기와 작은 줄기가 소재는 달랐지만 결이 비슷했습니다.</p>
+<p>매매 필터는 "전일 종가"라는 잣대가 시장 전체의 움직임을 대리하지 못하는 경우를 메운 일이었고, 랭킹 동결은 "파일 나이"라는 잣대가 내용 신선도를 대리하지 못하는 경우를 메운 일이었습니다.</p>
+<p>둘 다 평소엔 잘 맞던 간접 지표가 특수한 날에 어긋나는 걸, 진짜 기준으로 바꿔 메운 셈입니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%EC%82%AC%EC%A0%84%EB%93%B1%EB%A1%9D/">#사전등록</a> <a href="../../../tags/%EC%B8%A1%EC%A0%95-%EA%B7%9C%EC%9C%A8/">#측정 규율</a> <a href="../../../tags/%EC%95%88%EC%A0%84%EC%9E%A5%EC%B9%98/">#안전장치</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-01_devlog/">매매 유니버스에서 한 그룹 계열사를 통째로 제외 - 성과 판정 정의가 바뀌지 않게</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-12/2026-12-01_devlog/">매매 유니버스에서 한 그룹 계열사를 통째로 제외 - 성과 판정 정의가 바뀌지 않게</a></li><li><a href="../../../devlog/2026-11/2026-11-30_devlog/">묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다</a></li><li><a href="../../../devlog/2026-11/2026-11-29_weekly/">집행 계층 코드리뷰와 연구 사전등록 - 급하게 고친 것들을 한 번에 점검한 주</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
