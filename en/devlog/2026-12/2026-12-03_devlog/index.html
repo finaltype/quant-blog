@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation | Quant Bot Devlog</title>
+<meta name="description" content="When the fetch that pulls financial data from an external disclosure system went down, that morning&#x27;s stock analysis collapsed into an all-stocks-fai…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation">
+<meta property="og:description" content="When the fetch that pulls financial data from an external disclosure system went down, that morning&#x27;s stock analysis collapsed into an all-stocks-fai…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-03_devlog/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation", "description": "When the fetch that pulls financial data from an external disclosure system went down, that morning's stock analysis collapsed into an all-stocks-fai…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-03_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-03"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-03_devlog/">한국어로 보기</a></p>
+<article>
+<h1>A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation</h1>
+<p class="post-date"><time datetime="2026-12-03">2026-12-03</time></p>
+<p class="subtitle">When the fetch that pulls financial data from an external disclosure system went down, that morning&#x27;s stock analysis collapsed into an all-stocks-failed state. I changed it so a fetch failure degrades to the previous day&#x27;s value (or just gets flagged as &quot;no data&quot;) instead of killing the whole analysis.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>An external financial fetch went down, and the whole stock analysis stalled</h2>
+<p>This morning's automated check surfaced that the overnight stock analysis had dropped into an all-stocks-failed state.</p>
+<p>The cause was an outage in the fetch that pulls financial data from an external disclosure system.</p>
+<p>The problem was <em>how</em> that failure propagated. If one stock's financial fetch threw an exception, that stock's entire analysis was marked as failed.</p>
+<p>And this happened to be a day where the fetch was blocked for every stock, so the end result was every stock dropping to FAILED.</p>
+<p>But a financial figure is just one of several inputs the analysis uses. There's no reason the analysis itself should be impossible because that one input didn't arrive for a moment.</p>
+<h2>Turning a fetch failure into "degradation" instead of "total failure"</h2>
+<p>So I changed the behavior on a failed financial fetch to be non-blocking.</p>
+<p>If the financial fetch throws or returns an empty result, it first falls back to a recent previous-day snapshot value. If even that is missing, that stock's financials are simply flagged as "no data," and the analysis continues with the remaining inputs.</p>
+<p>The key is that the failure isn't swallowed — it's made visible. A stock patched with a prior-day value gets a tag saying "degraded to a value that's this many days old," and that state is raised once as a conspicuous alert.</p>
+<p>The most dangerous case is quietly using an old value while mistaking it for the latest. So I allow the degradation itself, but I make the fact that it degraded impossible to miss.</p>
+<p>Here too I asked another AI for a perspective before changing anything, and settled on the direction "a financial failure should end at degrade-and-flag, not block the stock analysis." After implementing it I attached tests that isolate each case — fetch exception, empty result, presence or absence of a prior-day value — and merged.</p>
+<p>Preventing this kind of defect isn't the job of the stock-picking judgment logic; it belongs to the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">execution and safety layer</a>(new tab) that holds up the data and the orders behind it. Making sure a temporary outage in one input doesn't halt the whole thing is exactly that layer's job.</p>
+<h2>Also: nailing down the yardstick before seeing the results</h2>
+<p>I spent the rest of the day refining <em>what to measure performance against</em>.</p>
+<p>The single benchmark I'd been measuring performance against had a gap where it fell short of explaining things. So I'm building a separate "market-matched" benchmark that aligns each stock to the market index it belongs to and sums them.</p>
+<p>Today I worked on the reproducibility of that calculation, so that anyone re-running it with the same inputs gets the same number. I made the end date a parameter, and replaced the auxiliary data I used to whip up on the fly with saved generator code.</p>
+<p>The important part here was ordering. The <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">performance-tracking side</a>(new tab) runs its judgment on a fixed date, and I register <em>which yardstick I'll use</em> in that judgment document before the results are in.</p>
+<p>The point is to prevent picking the ruler after seeing all the performance — "it looks better if I measure it this way." This is a continuation of yesterday's "nail down the criteria before seeing the results."</p>
+<p>While running the performance decomposition I also caught and fixed an error in the first-pass calculation. The specific figures stay private, but I kept the judgment itself on schedule for its planned date.</p>
+<h2>The through-line today</h2>
+<p>The morning's data outage and the afternoon's yardstick work had different subjects but the same grain.</p>
+<p>One was "even if one input fails, don't halt the whole thing — but don't hide the failure either," and the other was "nail down what you'll measure with before you see the results."</p>
+<p>Both were edits in the same direction: keeping the system from being quietly wrong at the moment it wobbles.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a> <a href="../../../../en/tags/safety/">#safety</a> <a href="../../../../en/tags/measurement-discipline/">#measurement discipline</a> <a href="../../../../en/tags/benchmark/">#benchmark</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-02_devlog/">Switching the trade filter to an index-relative, regime-aware rule - deployed mid-session</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-12/2026-12-02_devlog/">Switching the trade filter to an index-relative, regime-aware rule - deployed mid-session</a></li><li><a href="../../../../en/devlog/2026-12/2026-12-01_devlog/">Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-30_devlog/">A stale cache made a result look better than it was - adding freshness checks in five places</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개발일지 | 퀀트봇 개발일지</title>
-<meta name="description" content="개발일지 전체 글 목록 (127편)">
+<meta name="description" content="개발일지 전체 글 목록 (128편)">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/">
 <link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/">
 <link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/">
 <link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="개발일지">
-<meta property="og:description" content="개발일지 전체 글 목록 (127편)">
+<meta property="og:description" content="개발일지 전체 글 목록 (128편)">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "개발일지", "description": "개발일지 전체 글 목록 (127편)", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "개발일지", "description": "개발일지 전체 글 목록 (128편)", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -46,8 +46,9 @@
 <p class="lang-switch"><a href="../en/devlog/">Read in English</a></p>
 <article>
 <h1>개발일지</h1>
-<p class="subtitle">개발일지 전체 글 목록 (127편)</p>
+<p class="subtitle">개발일지 전체 글 목록 (128편)</p>
 <ul>
+<li><a href="../devlog/2026-12/2026-12-03_devlog/">재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환</a><div class="sub">외부 공시에서 재무 데이터를 받아오는 조회가 막히자 그날 아침 종목 분석이 전종목 실패로 떨어졌다. 조회 실패가 전체 실패로 번지지 않게, 전날 값으로 열화하거나 &quot;데이터 없음&quot;으로 표시만 하고 분석은 계속하도록 고쳤다.</div></li>
 <li><a href="../devlog/2026-12/2026-12-02_devlog/">매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포</a><div class="sub">전일 종가가 기준이던 매수·매도 주문 트리거를 &quot;지수 대비 상대 움직임 + 상승/하락 국면&quot;으로 바꿔 장중에 적용했다. 바꾸기 전에 성과 판정 스크립트와 점검 타이머부터 먼저 커밋해, 결과를 보고 나서 기준을 손대는 일이 없게 했다.</div></li>
 <li><a href="../devlog/2026-12/2026-12-01_devlog/">매매 유니버스에서 한 그룹 계열사를 통째로 제외 - 성과 판정 정의가 바뀌지 않게</a><div class="sub">오너가 특정 대기업 그룹 계열사들을 매매 대상에서 빼달라고 했다. 종목 하나를 지우는 일이 아니라 &quot;과거와 지금을 같은 자로 비교할 수 있는가&quot;의 문제였고, 운영 경로에서만 제외하고 연구 쪽 측정은 그대로 두는 방식으로 풀었다. 겸해서 낙폭 숫자가 실제 낙폭을 가리던 표시 결함도 고쳤다.</div></li>
 <li><a href="../devlog/2026-11/2026-11_monthly/">실거래 시작과 절대수익 목표 전환 - 측정을 바로잡은 한 달</a><div class="sub">성과 측정의 착시를 걷어내자 종목선택의 우위가 사실상 0으로 드러났고, 오너가 시스템 목표를 절대수익으로 다시 못박았다. 그 결정 위에서 실거래가 시작됐으며, 남은 한 달은 안전장치의 첫 실전 검증과 &quot;믿어도 되는 숫자인지&quot;를 기계가 따지게 만드는 규율로 채워졌다.</div></li>

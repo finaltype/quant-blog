@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환 | 퀀트봇 개발일지</title>
+<meta name="description" content="외부 공시에서 재무 데이터를 받아오는 조회가 막히자 그날 아침 종목 분석이 전종목 실패로 떨어졌다. 조회 실패가 전체 실패로 번지지 않게, 전날 값으로 열화하거나 &quot;데이터 없음&quot;으로 표시만 하고 분석은 계속하도록 고쳤다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-03_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환">
+<meta property="og:description" content="외부 공시에서 재무 데이터를 받아오는 조회가 막히자 그날 아침 종목 분석이 전종목 실패로 떨어졌다. 조회 실패가 전체 실패로 번지지 않게, 전날 값으로 열화하거나 &quot;데이터 없음&quot;으로 표시만 하고 분석은 계속하도록 고쳤다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환", "description": "외부 공시에서 재무 데이터를 받아오는 조회가 막히자 그날 아침 종목 분석이 전종목 실패로 떨어졌다. 조회 실패가 전체 실패로 번지지 않게, 전날 값으로 열화하거나 \"데이터 없음\"으로 표시만 하고 분석은 계속하도록 고쳤다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-03_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-03"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-03_devlog/">Read in English</a></p>
+<article>
+<h1>재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환</h1>
+<p class="post-date"><time datetime="2026-12-03">2026-12-03</time></p>
+<p class="subtitle">외부 공시에서 재무 데이터를 받아오는 조회가 막히자 그날 아침 종목 분석이 전종목 실패로 떨어졌다. 조회 실패가 전체 실패로 번지지 않게, 전날 값으로 열화하거나 &quot;데이터 없음&quot;으로 표시만 하고 분석은 계속하도록 고쳤다.</p><h2>외부 재무 조회가 막히자 종목 분석이 통째로 멈췄다</h2>
+<p>오늘 아침 자동 점검에서, 밤사이 돌린 종목 분석이 전종목 실패로 떨어진 걸 발견했습니다.</p>
+<p>원인은 외부 공시 시스템에서 재무 데이터를 받아오는 조회가 장애를 일으킨 것이었습니다.</p>
+<p>문제는 그 실패가 번지는 방식이었습니다. 한 종목의 재무 조회가 예외를 던지면, 그 종목의 분석 전체가 실패로 처리됐습니다.</p>
+<p>그런데 하필 조회가 종목 가리지 않고 다 막히는 날이었으니, 결과적으로 모든 종목이 FAILED로 떨어진 겁니다.</p>
+<p>따져 보면 재무 수치는 종목 분석이 쓰는 여러 입력 중 하나일 뿐입니다. 그 하나가 잠깐 안 들어온다고 분석 자체를 못 할 이유는 없습니다.</p>
+<h2>조회 실패를 "전체 실패"가 아니라 "열화"로 바꿨다</h2>
+<p>그래서 재무 조회가 실패했을 때의 동작을 비차단(non-blocking) 방식으로 바꿨습니다.</p>
+<p>재무 조회가 예외를 내거나 빈 결과를 주면, 먼저 최근 며칠 안쪽의 전날 스냅샷 값으로 되돌아갑니다. 그마저 없으면 그 종목의 재무는 "데이터 없음"으로 표시만 하고, 분석은 나머지 입력으로 계속 진행합니다.</p>
+<p>핵심은 실패를 삼키지 않고 겉으로 드러낸다는 점입니다. 전날 값으로 때운 종목에는 "며칠 치 값으로 열화했다"는 꼬리표를 붙이고, 그 상태를 눈에 띄는 경보로 한 번 남깁니다.</p>
+<p>조용히 옛날 값을 쓰다가 그게 최신인 줄 착각하는 게 제일 위험합니다. 그래서 열화 자체는 허용하되, 열화했다는 사실은 반드시 보이게 했습니다.</p>
+<p>이번에도 바꾸기 전에 다른 AI에게 관점을 한 번 물었고, "재무 실패는 열화·표시로 끝내고 종목 분석을 막지는 말라"는 방향으로 정리했습니다. 구현한 뒤에는 조회 예외·빈 결과·전날 값 유무 같은 경우를 하나씩 끊어보는 테스트를 붙여 머지했습니다.</p>
+<p>이 결함을 막는 일은 종목을 고르는 판단 로직이 아니라, 그 뒤에서 데이터와 주문을 떠받치는 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">실행·안전장치 계층</a>(새 창)의 몫입니다. 한 입력의 일시 장애가 전체를 멈추지 않게 하는 건 딱 그 계층이 할 일이었습니다.</p>
+<h2>겸해서: 성과를 재는 잣대를 먼저 못박아 두는 일</h2>
+<p>오늘 나머지 시간은 성과를 "무엇에 견줘 잴 것인가"를 다듬는 데 썼습니다.</p>
+<p>지금까지 성과를 재던 기준 하나로는 설명이 부족한 지점이 있었습니다. 그래서 종목마다 그 종목이 속한 시장 지수를 각각 맞춰 합산하는, 이른바 시장매칭 기준을 따로 만들고 있습니다.</p>
+<p>오늘은 그 계산을 누구든 같은 입력으로 다시 돌리면 같은 값이 나오도록 재현성을 손봤습니다. 종료일을 인자로 받게 하고, 계산에 필요한 보조 데이터를 그때그때 임시로 만들던 걸 저장된 생성 코드로 바꿨습니다.</p>
+<p>여기서 중요한 건 순서였습니다. <a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">성과를 추적하는 쪽</a>(새 창)의 판정은 정해진 날에 하기로 돼 있는데, 그 판정문에 어떤 기준으로 잴지를 결과가 나오기 전에 미리 등록해 둡니다.</p>
+<p>성과를 다 보고 나서 "이렇게 재면 더 좋아 보이네" 하고 잣대를 고르는 걸 막으려는 겁니다. 이건 어제 적었던 "결과를 보기 전에 기준을 못박는다"의 연장입니다.</p>
+<p>성과 분해를 돌리는 과정에서 1차 계산에 오류가 하나 있어 바로잡기도 했습니다. 구체적인 수치는 비공개지만, 판정 자체는 예정대로 그 날에 하기로 유지했습니다.</p>
+<h2>오늘의 결</h2>
+<p>아침의 데이터 장애와 오후의 성과 잣대 작업은 소재가 달랐지만 결이 같았습니다.</p>
+<p>하나는 "한 입력이 실패해도 전체를 멈추지 말되, 실패를 숨기지는 말자"였고, 다른 하나는 "무엇으로 잴지를 결과 보기 전에 못박아 두자"였습니다.</p>
+<p>둘 다 시스템이 흔들리는 순간에 조용히 틀리지 않게 하려는, 같은 방향의 손질이었습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%EC%95%88%EC%A0%84%EC%9E%A5%EC%B9%98/">#안전장치</a> <a href="../../../tags/%EC%B8%A1%EC%A0%95-%EA%B7%9C%EC%9C%A8/">#측정 규율</a> <a href="../../../tags/%EB%B2%A4%EC%B9%98%EB%A7%88%ED%81%AC/">#벤치마크</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-02_devlog/">매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-12/2026-12-02_devlog/">매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포</a></li><li><a href="../../../devlog/2026-12/2026-12-01_devlog/">매매 유니버스에서 한 그룹 계열사를 통째로 제외 - 성과 판정 정의가 바뀌지 않게</a></li><li><a href="../../../devlog/2026-11/2026-11-30_devlog/">묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
