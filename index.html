@@ -175,6 +175,7 @@
 </ul>
 <h2><a href="postmortems/">Postmortems</a></h2>
 <ul>
+<li><a href="postmortems/2026-12-05_cache-age-is-not-freshness/">캐시 신선도 검사가 재부팅 뒤 오작동한 이유 - 경과 시간은 최신성이 아니다</a> · <a href="en/postmortems/2026-12-05_cache-age-is-not-freshness/">EN</a><div class="sub">매일 아침 쓰는 캐시의 신선도를 &quot;만든 지 몇 시간 지났나&quot;로만 검사했더니, 재부팅으로 타이밍이 틀어진 날 두 프로세스의 판단이 엇갈렸다. 물어야 했던 건 경과 시간이 아니라 &quot;지금 입력으로 만든 것인가&quot;였다.</div></li>
 <li><a href="postmortems/2026-12-03_benchmark-market-matched-excess-attribution/">자동매매 벤치마크 교체로 본 지수 대비 성과 - 시장매칭 벤치와 초과수익 분해</a> · <a href="en/postmortems/2026-12-03_benchmark-market-matched-excess-attribution/">EN</a><div class="sub">코스피·코스닥 종목을 각자의 시장 지수와 비교하도록 벤치마크를 바꾸자 지수 대비 초과가 0 근처에서 +2%p대로 바뀌었습니다. 그래도 판정은 미리 등록한 기준대로 하기로 했고, 초과수익을 분해해 보니 종목 선택에서 번 몫 대부분이 매매 과정에서 새고 있었습니다</div></li>
 <li><a href="postmortems/2026-11-28_cancel-api-rejected-by-silent-type-mismatch/">주문 취소 API가 첫 실사용에서 거절된 이유 - 숫자 타입 불일치와 삼켜진 에러</a> · <a href="en/postmortems/2026-11-28_cancel-api-rejected-by-silent-type-mismatch/">EN</a><div class="sub">외부 API가 정수로 요구한 주문번호를 문자열로 넘겨 취소가 거절됐는데, 에러 경로가 진짜 사유를 버리고 &quot;응답 없음&quot;만 찍어 원인이 두 번 가려졌습니다</div></li>
 <li><a href="postmortems/2026-11-21_scheduled-run-failed-but-consumed-its-slot/">예약 작업이 전부 실패했는데도 일회용 슬롯을 소진한 버그 - 아무 일도 안 한 실행이 자원을 먹었다</a> · <a href="en/postmortems/2026-11-21_scheduled-run-failed-but-consumed-its-slot/">EN</a><div class="sub">달력 라이브러리가 1년에 한 번뿐인 특수일을 틀리게 돌려줬고, 그 위에서 &quot;실행=슬롯 소비&quot;라는 전제가 백업 경로를 망가뜨렸습니다</div></li>
