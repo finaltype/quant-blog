@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash | Quant Bot Devlog</title>
+<meta name="description" content="Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash">
+<meta property="og:description" content="Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-04_devlog/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash", "description": "Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-04_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-04"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-04_devlog/">한국어로 보기</a></p>
+<article>
+<h1>Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</h1>
+<p class="post-date"><time datetime="2026-12-04">2026-12-04</time></p>
+<p class="subtitle">Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I changed it so the rejected buy is handed to a pending queue and re-ordered that same day once the cash arrives.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>A buy rejected for insufficient margin sat idle until the next round</h2>
+<p>The main thread today was closing a small gap in the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order execution and safety layer</a>(new tab).</p>
+<p>This bot sends buy and sell orders in a handful of rounds per day.</p>
+<p>A buy order can be rejected when the account doesn't have enough usable cash (margin). There was already a retry for that: when a buy gets rejected, it checks a few more times over a short window to see if cash comes in.</p>
+<p>The problem was timing. When a sell fills in the same round, that generates cash equal to the sale, but sometimes the sell finishes <em>later</em> than that short retry window.</p>
+<p>So by the time the cash actually arrived, the retry had already given up.</p>
+<p>The result was that a buy that could have gone through "if it had just waited a little" was left sitting until the next round. This morning that exact case came up once.</p>
+<h2>Hand the rejected buy to a pending queue and re-order once cash frees up</h2>
+<p>So I changed it: a buy that's finally rejected for insufficient margin in a round is no longer discarded — it's handed to a pending queue.</p>
+<p>Then a check that runs once a minute watches the usable cash, and the moment enough comes in (from a sell filling, for example), it re-sends that buy once, within the same day.</p>
+<p>What I worried about most was preventing a double buy. A pending buy might turn out to have already gone through by some other path.</p>
+<p>So it gives up the re-order if a new round starts, if an execution ack comes back for the same stock, if a manual order was declared, or if the ledger already shows the holding increased.</p>
+<p>The quantity is also capped at the amount originally planned for the day, with a guard so the spend can't grow.</p>
+<p>I had meant to merge this after the close, but the owner said "just start it right now," so I merged it mid-morning. The change is on the decision-guard list so it can be rolled back.</p>
+<p>On the very first check after the merge, one stock was caught — and that stock happened to already have a manually declared buy. The re-queue logic detected that and skipped re-buying, so the double-buy guard worked exactly as intended.</p>
+<h2>On the side: I shelved evaluating a new open-source model because the runtime doesn't support it yet</h2>
+<p>In the afternoon I did something of a different flavor. A recently released open-source MoE-family model looked better on public benchmarks than the model I currently serve, so I wanted to measure how fast it actually runs on my setup.</p>
+<p>First I built a separate copy of the inference tooling, kept apart from production, and downloaded the quantized weights. I separated the paths entirely so production wouldn't be touched.</p>
+<p>But I got stuck right at the step where I tried to actually test it.</p>
+<p>The high-throughput serving runtime I run in production doesn't officially support this new model yet. Only a preview-grade path existed.</p>
+<p>On top of that, the official full-precision weights didn't fit in my graphics card's memory, and an official 4-bit checkpoint that would fit hadn't appeared yet.</p>
+<p>I decided not to force an unofficial path to make it run. The owner was of the same mind: "test it once official support lands."</p>
+<p>Instead I set up a watch timer that runs once a day and checks (1) whether the serving runtime has officially registered this model, and (2) whether an official 4-bit checkpoint small enough to fit has appeared — and pings me once if either shows up.</p>
+<p>Then I deleted the roughly-40GB download that I can't use yet, to free the disk. When it actually becomes testable, I can just download it again.</p>
+<h2>The common thread</h2>
+<p>The morning's re-queue was a fix in the spirit of "don't throw the buy away just because the cash arrives a little late."</p>
+<p>The afternoon's model evaluation was the opposite: "if the path isn't officially supported yet, don't force it — wait."</p>
+<p>One was about not giving up, the other about not rushing, so the directions were opposite — but both came down to asking whether now was actually the right time.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a> <a href="../../../../en/tags/order-execution/">#order execution</a> <a href="../../../../en/tags/safety/">#safety</a> <a href="../../../../en/tags/operations/">#operations</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-03_devlog/">A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a></li><li><a href="../../../../en/devlog/2026-12/2026-12-02_devlog/">Switching the trade filter to an index-relative, regime-aware rule - deployed mid-session</a></li><li><a href="../../../../en/devlog/2026-11/2026-11-20_devlog/">Re-Investigating the Flip-Flop Alert - The Cause Was a Change in Stock Count, Not Band Oscillation</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

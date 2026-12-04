@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #safety | Quant Bot Devlog</title>
-<meta name="description" content="11 posts tagged &#x27;safety&#x27;.">
+<meta name="description" content="12 posts tagged &#x27;safety&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/safety/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #safety">
-<meta property="og:description" content="11 posts tagged &#x27;safety&#x27;.">
+<meta property="og:description" content="12 posts tagged &#x27;safety&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/safety/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #safety", "description": "11 posts tagged 'safety'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/safety/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #safety", "description": "12 posts tagged 'safety'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/safety/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,8 +43,9 @@
 
 <article>
 <h1>Posts tagged #safety</h1>
-<p class="subtitle">11 posts tagged &#x27;safety&#x27;.</p>
+<p class="subtitle">12 posts tagged &#x27;safety&#x27;.</p>
 <ul>
+<li><a href="../../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a><div class="sub">Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I changed it so the rejected buy is handed to a pending queue and re-ordered that same day once the cash arrives.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-03_devlog/">A financial-data fetch outage failed every stock in the analysis - switching failures to non-blocking degradation</a><div class="sub">When the fetch that pulls financial data from an external disclosure system went down, that morning&#x27;s stock analysis collapsed into an all-stocks-failed state. I changed it so a fetch failure degrades to the previous day&#x27;s value (or just gets flagged as &quot;no data&quot;) instead of killing the whole analysis.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-02_devlog/">Switching the trade filter to an index-relative, regime-aware rule - deployed mid-session</a><div class="sub">The buy/sell order trigger used to be measured against yesterday&#x27;s close. I switched it to &quot;move relative to the index + up/down regime&quot; and deployed it during market hours. Before flipping it on, I committed the performance-judgment script and a check timer first, so there&#x27;d be no temptation to adjust the ruler after seeing the results.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-01_devlog/">Excluding a whole corporate group from the trading universe - without changing what &quot;performance&quot; means</a><div class="sub">The owner asked to drop every affiliate of one large corporate group from the trading candidates. It wasn&#x27;t about deleting a ticker — it was about whether past and present could still be measured with the same ruler. I excluded them on the production path only and left the research/measurement path untouched. I also fixed a report that hid the real drawdown behind a smaller number.</div></li>

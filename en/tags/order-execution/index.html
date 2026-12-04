@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #order execution | Quant Bot Devlog</title>
-<meta name="description" content="14 posts tagged &#x27;order execution&#x27;.">
+<meta name="description" content="15 posts tagged &#x27;order execution&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/order-execution/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #order execution">
-<meta property="og:description" content="14 posts tagged &#x27;order execution&#x27;.">
+<meta property="og:description" content="15 posts tagged &#x27;order execution&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/order-execution/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #order execution", "description": "14 posts tagged 'order execution'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/order-execution/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #order execution", "description": "15 posts tagged 'order execution'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/order-execution/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,8 +43,9 @@
 
 <article>
 <h1>Posts tagged #order execution</h1>
-<p class="subtitle">14 posts tagged &#x27;order execution&#x27;.</p>
+<p class="subtitle">15 posts tagged &#x27;order execution&#x27;.</p>
 <ul>
+<li><a href="../../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a><div class="sub">Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I changed it so the rejected buy is handed to a pending queue and re-ordered that same day once the cash arrives.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-02_devlog/">Switching the trade filter to an index-relative, regime-aware rule - deployed mid-session</a><div class="sub">The buy/sell order trigger used to be measured against yesterday&#x27;s close. I switched it to &quot;move relative to the index + up/down regime&quot; and deployed it during market hours. Before flipping it on, I committed the performance-judgment script and a check timer first, so there&#x27;d be no temptation to adjust the ruler after seeing the results.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-29_weekly/">Code Review of the Execution Layer and Research Pre-Registration - A Week Spent Auditing Hasty Fixes</a><div class="sub">I handed two weeks of live-trading changes to an external code review all at once and fixed eight execution-layer defects in a day, while on the research side I froze pass bars, code, and data with hashes so the criteria can&#x27;t be edited even after seeing results.</div></li>
 <li><a href="../../../en/devlog/2026-11/2026-11-26_devlog/">Execution-layer defects found by code review - false alarms and order-cancel ordering</a><div class="sub">Two weeks after going live, I handed the whole batch of recent changes to an external code review, got 8 important defects and 26 improvement suggestions, and folded them all in within a day. I fixed a bug where failed orders were summed into a reconciliation alarm, and a race between canceling unfilled orders and claiming buy slots.</div></li>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>증거금 부족으로 거절된 매수 재큐잉 - 매도로 여력이 생기면 같은 날 다시 주문 | 퀀트봇 개발일지</title>
+<meta name="description" content="한 라운드 안에서 증거금이 모자라 거절된 매수가, 뒤늦게 매도가 체결돼 현금이 생겨도 다음 라운드까지 방치되던 틈이 있었다. 거절된 매수를 대기 큐로 넘겨 여력이 들어오면 그날 안에 한 번 다시 발주하도록 고쳤다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-04_devlog/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="증거금 부족으로 거절된 매수 재큐잉 - 매도로 여력이 생기면 같은 날 다시 주문">
+<meta property="og:description" content="한 라운드 안에서 증거금이 모자라 거절된 매수가, 뒤늦게 매도가 체결돼 현금이 생겨도 다음 라운드까지 방치되던 틈이 있었다. 거절된 매수를 대기 큐로 넘겨 여력이 들어오면 그날 안에 한 번 다시 발주하도록 고쳤다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "증거금 부족으로 거절된 매수 재큐잉 - 매도로 여력이 생기면 같은 날 다시 주문", "description": "한 라운드 안에서 증거금이 모자라 거절된 매수가, 뒤늦게 매도가 체결돼 현금이 생겨도 다음 라운드까지 방치되던 틈이 있었다. 거절된 매수를 대기 큐로 넘겨 여력이 들어오면 그날 안에 한 번 다시 발주하도록 고쳤다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-04_devlog/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-04"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-04_devlog/">Read in English</a></p>
+<article>
+<h1>증거금 부족으로 거절된 매수 재큐잉 - 매도로 여력이 생기면 같은 날 다시 주문</h1>
+<p class="post-date"><time datetime="2026-12-04">2026-12-04</time></p>
+<p class="subtitle">한 라운드 안에서 증거금이 모자라 거절된 매수가, 뒤늦게 매도가 체결돼 현금이 생겨도 다음 라운드까지 방치되던 틈이 있었다. 거절된 매수를 대기 큐로 넘겨 여력이 들어오면 그날 안에 한 번 다시 발주하도록 고쳤다.</p><h2>증거금이 모자라 거절된 매수가 다음 라운드까지 방치됐다</h2>
+<p>오늘의 큰 줄기는 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창)에 있던 작은 틈 하나를 메운 일이었습니다.</p>
+<p>이 봇은 매수·매도 주문을 하루 몇 차례의 라운드로 나눠 내보냅니다.</p>
+<p>그런데 매수 주문은 계좌에 쓸 수 있는 현금(증거금)이 모자라면 거절될 수 있습니다. 그래서 거절되면 잠깐 동안 여러 번 현금이 들어오는지 다시 확인해 보는 재시도 장치가 이미 있었습니다.</p>
+<p>문제는 타이밍이었습니다. 같은 라운드에서 매도가 체결되면 그 매도 대금만큼 현금이 생기는데, 매도 체결이 그 재시도 창보다 늦게 끝나는 경우가 있었습니다.</p>
+<p>그러면 정작 현금이 들어왔을 땐 재시도가 이미 끝나 있었습니다.</p>
+<p>결과적으로 "조금만 기다렸으면 살 수 있었던" 매수가 다음 라운드까지 그냥 방치됐습니다. 오늘 아침 실제로 그런 사례가 한 건 나왔습니다.</p>
+<h2>거절된 매수를 대기 큐로 넘겨 여력이 생기면 다시 발주하게 했다</h2>
+<p>그래서 같은 라운드에서 증거금 부족으로 최종 거절된 매수를, 버리지 않고 대기 큐(pending)로 넘기게 했습니다.</p>
+<p>그러면 1분마다 도는 점검이 쓸 수 있는 현금을 보다가, 매도 체결 등으로 여력이 충분히 들어온 순간 그 매수를 그날 안에 한 번 다시 내보냅니다.</p>
+<p>제일 신경 쓴 건 이중 매수를 막는 쪽이었습니다. 대기 중인 매수가 알고 보니 이미 다른 경로로 들어간 것일 수 있으니까요.</p>
+<p>그래서 새 라운드가 시작되거나, 같은 종목의 체결 응답이 돌아오거나, 수동 주문이 선언되거나, 장부상 보유가 이미 늘어난 게 보이면 재발주를 포기하게 했습니다.</p>
+<p>수량도 그날 원래 계획한 분량 이하로만, 금액이 불어나지 않도록 가드를 걸었습니다.</p>
+<p>원래는 장 끝난 뒤에 병합하려 했는데, 오너가 "그냥 지금 바로 시작하자"고 해서 오전 중에 병합해 넣었습니다. 이 변경은 되돌릴 수 있도록 결정 가드 목록에도 올려 뒀습니다.</p>
+<p>병합 직후 첫 점검에서 바로 한 종목이 걸렸는데, 마침 그 종목은 수동으로 이미 매수가 선언된 상태였습니다. 재큐잉 장치가 그걸 제대로 감지해서 다시 사지 않고 넘어갔습니다 — 이중 매수 방지 가드가 의도대로 작동한 셈입니다.</p>
+<h2>겸해서: 새 오픈소스 모델을 평가하려다 런타임이 아직 안 받아줘서 미뤘다</h2>
+<p>오후엔 결이 다른 일을 했습니다. 최근 공개된 오픈소스 MoE 계열 모델 하나가 공개 벤치마크상 지금 서빙에 쓰는 모델보다 나아 보여서, 실제로 내 환경에서 얼마나 빠른지 재 보려 했습니다.</p>
+<p>먼저 추론 도구를 프로덕션과 겹치지 않게 별도로 한 벌 빌드하고, 양자화된 가중치 파일을 내려받았습니다. 프로덕션 쪽은 건드리지 않으려고 경로를 통째로 분리했습니다.</p>
+<p>그런데 실제로 테스트를 하려는 단계에서 막혔습니다.</p>
+<p>정작 프로덕션에서 쓰는 고속 서빙 런타임이 이 새 모델을 아직 정식으로 지원하지 않았습니다. 미리보기 성격의 경로만 있었습니다.</p>
+<p>게다가 공식 풀정밀도 가중치는 지금 쓰는 그래픽카드의 메모리에 들어가지 않았고, 들어갈 만한 공식 4비트 체크포인트는 아직 나오지 않은 상태였습니다.</p>
+<p>여기서 억지로 비공식 경로를 끼워 맞춰 돌리는 건 하지 않기로 했습니다. 오너도 "정식 지원이 나오면 그때 테스트하자"는 쪽이었습니다.</p>
+<p>대신 매일 한 번 돌며 (1) 서빙 런타임이 이 모델을 정식 등록했는지, (2) 메모리에 맞는 공식 4비트 체크포인트가 올라왔는지를 확인하고, 둘 중 하나라도 뜨면 한 번 알려 주는 감시 타이머를 걸어 뒀습니다.</p>
+<p>그리고 당장 쓸 수 없는 40GB가량의 다운로드는 지워서 디스크를 비웠습니다. 실제로 테스트할 수 있게 되면 그때 다시 받으면 되니까요.</p>
+<h2>오늘의 결</h2>
+<p>아침의 매수 재큐잉은 "현금이 조금 늦게 들어올 뿐인데 매수를 버리지 말자"는 손질이었습니다.</p>
+<p>오후의 모델 평가는 반대로 "아직 정식으로 받쳐 주지 않는 길이면 억지로 가지 말고 기다리자"는 선택이었습니다.</p>
+<p>하나는 포기하지 않으려고, 다른 하나는 성급하게 밀어붙이지 않으려고 멈춘 것이라 방향은 반대였지만, 둘 다 "지금 이게 맞는 타이밍인가"를 따진 결정이었습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%EC%95%88%EC%A0%84%EC%9E%A5%EC%B9%98/">#안전장치</a> <a href="../../../tags/%EC%9A%B4%EC%98%81/">#운영</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-03_devlog/">재무 데이터 조회 장애로 종목 분석 전종목 실패 - 실패를 비차단 열화로 전환</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-12/2026-12-02_devlog/">매매 필터를 지수 대비·국면별 기준으로 바꿔 장중에 배포</a></li><li><a href="../../../devlog/2026-11/2026-11-26_devlog/">코드리뷰로 찾은 집행 계층 결함들 - 거짓 경보와 주문 취소 순서</a></li><li><a href="../../../devlog/2026-11/2026-11-16_devlog/">자동매매 실전 첫 거래일 - 안전장치는 대부분 발동하지 않았다</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
