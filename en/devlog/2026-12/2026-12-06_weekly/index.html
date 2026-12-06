@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change | Quant Bot Devlog</title>
+<meta name="description" content="I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs -…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change">
+<meta property="og:description" content="I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs -…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-06_weekly/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Hardening Measurement Trust After Going Live - Don't Lie Quietly, Don't Rush a Better-Looking Change", "description": "I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs -…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-06_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-06"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-06_weekly/">한국어로 보기</a></p>
+<article>
+<h1>Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change</h1>
+<p class="post-date"><time datetime="2026-12-06">2026-12-06</time></p>
+<p class="subtitle">I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs - and I deferred faster or better-looking model and runtime swaps with &quot;no reason to change now.&quot;</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<p>This wasn't a week of adding features. Since real money got attached to live trading, I've spent more time making the machine itself check whether what I'd already done was right.</p>
+<p>One question ran through the whole week. "Is this number I'm looking at really the number I believe I'm looking at?"</p>
+<p>Half the week went to blocking the places where that belief was quietly breaking, and the other half to holding the line that "better-looking isn't the same as change-it-now."</p>
+<h2>The start: a good-looking number was actually stale data</h2>
+<p>The week's starting point was a small incident. In the interim read of a pre-registered study, the result came out better than reality.</p>
+<p>The cause wasn't the model — it was the cache. The intermediate data used for judgment is cached to a file, and that cache was being read while older than the source.</p>
+<p>The nasty part is that nothing errors out. A stale file reads just as cleanly as a fresh one.</p>
+<p>So I found the five places that read the cache directly and attached the same check — "is this file older than its source?" — through one shared helper. If it's stale, it regenerates on the spot; if even regeneration falls short of the bar, the process exits with a non-zero code.</p>
+<p>Instead of handing back a quietly wrong answer, I made it stop loudly so a human notices. The study tangled up with this incident tripped a pre-registered secondary pass bar, so I rolled it back by rule.</p>
+<h2>The same "stale yardstick" showed up again days later</h2>
+<p>Mid-week, a similar-flavored incident hit the <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">decision pipeline</a>(new tab) that picks tickers.</p>
+<p>The bot "freezes" the day's ranking once before the open. But an early-morning reboot shifted the whole job-cycle grid, so at freeze time the cache looked "slightly stale" against the bar.</p>
+<p>Ironically, the cache contents were fine. It was a ranking computed from the latest data; only the timestamp written in the file had aged.</p>
+<p>The cause was trusting "how many hours old" to stand in for "is the content fresh." So I made it widen the allowed age generously only when the content is confirmed to be the latest, and fall back to the old strict, fail-closed behavior when that can't be confirmed.</p>
+<p>Both the cache incident and the ranking incident were the same fix: an indirect proxy that usually fits broke on a special day, and I patched it with the real criterion.</p>
+<h2>Small fixes to keep the numbers honest</h2>
+<p>The same kind of work continued in the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order execution and safety layer</a>(new tab).</p>
+<p>One was test isolation. I closed two gaps where tests could send network requests to the real brokerage and open the production ledger DB directly — globally blocking the channel itself and pointing tests at a dedicated copy.</p>
+<p>The other was cost reconciliation. The cash in the bot's internal ledger was drifting slightly from the real balance, because costs were only roughly approximated as a ratio. I made it compute fees, taxes, and per-market rounding rules more precisely, and add sale proceeds to buying power as the net amount after tax and fees rather than the gross.</p>
+<p>In the <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">performance report</a>(new tab) I also found max drawdown printing far smaller than it felt. After a reset of the performance baseline, the report was measuring drawdown only over that short window, so I made it also show the deposit/withdrawal-adjusted full-period drawdown side by side.</p>
+<p>Showing the most painful stretch is more honest than one good-looking number.</p>
+<h2>Keep the measurement definition steady — even when things change or fail</h2>
+<p>Mid-week the owner asked to remove a particular conglomerate's affiliates from the trading universe entirely. Not because of bad performance, but as a discretionary call.</p>
+<p>The problem wasn't deleting a ticker — it was measurement. Change the definition of what's tradable mid-stream, and you can't measure before and after with the same ruler.</p>
+<p>So I <strong>applied the exclusion only to the production path and left the research/measurement path — which reconstructs past performance — as if the world were unchanged.</strong> Excluded tickers are logged to a separate ledger, and if one overlaps a currently held position an alert fires.</p>
+<p>The same discipline held when I reworked the trade filter. I changed the order trigger from a prior-close basis to an index-relative move with separate up/down-regime criteria and applied it intraday — but before flipping it on, I first committed the judgment script that would later re-measure whether the change was better.</p>
+<p>That's to cut off, at the root, choosing a yardstick after seeing the result because "it looks better measured this way." I also pre-registered what to benchmark against — a market-matched basis that sums each ticker against its own market index — before the judgment.</p>
+<h2>Don't lie quietly, but don't stop either</h2>
+<p>At the same time, this was also a week about how to handle failure.</p>
+<p>One morning, when fetching financial data from an external disclosure source got blocked, ticker analysis dropped to all-tickers-failed. If one ticker's financial lookup threw, that ticker's whole analysis was marked failed — and this happened to be a day when the lookup was blocked for every ticker.</p>
+<p>Financials are just one of several inputs analysis uses, so there's no reason a brief absence should stop analysis. So I turned failure into "degradation" rather than total failure. It falls back to the prior day's snapshot, or if even that's missing, just marks the financials as "no data" and continues with the rest of the inputs.</p>
+<p>The key was to surface failure rather than swallow it. A degraded ticker gets a tag and leaves one visible alert — because quietly using old values while mistaking them for current is the most dangerous outcome.</p>
+<p>The same "don't give up" showed up on the order side. I closed a gap where a buy rejected for insufficient margin sat idle until the next round even after a late sell fill freed up cash. A rejected buy now goes to a pending queue and gets re-sent once that day when capacity arrives — while guards check several signals to prevent a double buy.</p>
+<p>The weekend's night-batch work had the same flavor. So a nearly-finished early-morning job isn't thrown away whole over a minor timing slip, I added a deadline for allowing fresh starts, a retry on failure, and a rule to recompute the ranking exactly once if the batch finishes late.</p>
+<h2>The other face: don't rush a better-looking change</h2>
+<p>The back half of the week was decisions in the opposite direction. Not refusing to give up, but refusing to push ahead prematurely.</p>
+<p>A newly released open-source MoE model looked better than my current serving model on public benchmarks, so I tried to measure how fast it actually runs in my environment. But the production high-speed serving runtime didn't officially support it yet, and no official quantized checkpoint that fits in memory was out either.</p>
+<p>Rather than force an unofficial path, I just set a watch to ping me once official support lands, and deleted the unusable download to free disk. Researching community and independent evaluations on the web over the weekend led to the same conclusion: "web evidence alone can't justify the swap." It's clearly faster, but quality looked similar or slightly lower, and compatibility risk remained.</p>
+<p>Asking whether to upgrade the runtime now also came back as "upgrading now buys essentially no gain." The night batch finishes comfortably early anyway, so faster speed has no point where it turns into money right now.</p>
+<p>So I decided to fold the runtime upgrade into a single migration later, when I actually put that new model into production, and for now parked it only as the top side-by-side comparison candidate.</p>
+<h2>The day I turned off an unused shadow</h2>
+<p>The same judgment showed up most sharply when I turned off a backup model over the weekend.</p>
+<p>Each night, after the main model runs, a larger model scored tickers once more as a "backup." With a weight of zero, it was never used in actual trading — a reference-only shadow.</p>
+<p>That score once had a consumer: a device judging whether to formally add the big model to the recommendation pipeline. But that device had been off for a long while, and yet the backup model kept quietly tying up the GPU for about 30 minutes each night, still producing scores.</p>
+<p>Before turning it off, the owner first asked, "was this big model actually better?" So I simulated what the returns would have looked like had I built portfolios from each model's picks, across several settings. The result was ambiguous — the big model trailed slightly in most settings, but the gap was statistically indistinguishable from zero, and splitting the period even flipped the direction.</p>
+<p>I also had another AI verify this simulation. The AI only confirmed "there's no basis that the big model was better," and withdrew the "the smaller model is better" conclusion as weakly supported.</p>
+<p>So the reason for turning it off wasn't performance — the simulation couldn't resolve which was better in the first place. The real reason was that the consumer of that score was already gone. If something's usefulness is unclear, turning it off beats holding on just because superiority couldn't be resolved.</p>
+<p>I left the code reversible and gave that nightly empty 30 minutes back to the GPU.</p>
+<h2>What ran through the week</h2>
+<p>The subjects were all over the map — cache, tests, cost, universe, data outage, models — but the roots converged into two.</p>
+<p>One was "don't lie quietly." The stale cache, the un-isolated tests, the hidden drawdown — all places where belief was quietly breaking, and at each I made the machine halt on its own or surface the fact.</p>
+<p>The other was "better-looking isn't the same as change-it-now." The faster model, the larger backup model — if there was no reason to change now, I deferred or turned them off.</p>
+<p>Since real money got attached to live trading, holding these two disciplines has come to matter more than adding new features — enough to spend a whole week on.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/safety-mechanisms/">#safety mechanisms</a> <a href="../../../../en/tags/model-evaluation/">#model evaluation</a> <a href="../../../../en/tags/operations/">#operations</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-06_devlog/">Shutting down an unused backup model - the comparison with a larger model couldn&#x27;t decide a winner</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-12/2026-12-06_devlog/">Shutting down an unused backup model - the comparison with a larger model couldn&#x27;t decide a winner</a></li><li><a href="../../../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a></li><li><a href="../../../../en/postmortems/2026-11-14_tests-sent-real-notifications/">A Test Run Sent Real Push Notifications - Because Mocking Side Effects Was Left to Each Test</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

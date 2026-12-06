@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실거래 뒤 측정 신뢰성을 다진 주 - 조용히 틀리지 않게, 더 좋아 보여도 서두르지 않게 | 퀀트봇 개발일지</title>
+<meta name="description" content="묵은 캐시·격리 안 된 테스트·부정확한 비용처럼 숫자를 몰래 틀리게 하던 자리를 기계가 스스로 멈추도록 막았고, 더 빠르거나 좋아 보이는 모델·런타임 교체는 &quot;지금 바꿀 이유가 없다&quot;로 미룬 한 주였다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-06_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="실거래 뒤 측정 신뢰성을 다진 주 - 조용히 틀리지 않게, 더 좋아 보여도 서두르지 않게">
+<meta property="og:description" content="묵은 캐시·격리 안 된 테스트·부정확한 비용처럼 숫자를 몰래 틀리게 하던 자리를 기계가 스스로 멈추도록 막았고, 더 빠르거나 좋아 보이는 모델·런타임 교체는 &quot;지금 바꿀 이유가 없다&quot;로 미룬 한 주였다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "실거래 뒤 측정 신뢰성을 다진 주 - 조용히 틀리지 않게, 더 좋아 보여도 서두르지 않게", "description": "묵은 캐시·격리 안 된 테스트·부정확한 비용처럼 숫자를 몰래 틀리게 하던 자리를 기계가 스스로 멈추도록 막았고, 더 빠르거나 좋아 보이는 모델·런타임 교체는 \"지금 바꿀 이유가 없다\"로 미룬 한 주였다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-06_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-06"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-06_weekly/">Read in English</a></p>
+<article>
+<h1>실거래 뒤 측정 신뢰성을 다진 주 - 조용히 틀리지 않게, 더 좋아 보여도 서두르지 않게</h1>
+<p class="post-date"><time datetime="2026-12-06">2026-12-06</time></p>
+<p class="subtitle">묵은 캐시·격리 안 된 테스트·부정확한 비용처럼 숫자를 몰래 틀리게 하던 자리를 기계가 스스로 멈추도록 막았고, 더 빠르거나 좋아 보이는 모델·런타임 교체는 &quot;지금 바꿀 이유가 없다&quot;로 미룬 한 주였다.</p><h2>돈이 붙은 뒤로 달라진 질문</h2>
+<p>이번 주는 새 기능을 더하는 주가 아니었습니다. 실거래에 돈이 붙은 뒤로, 이미 한 일이 맞았는지를 기계가 스스로 따지게 만드는 데 시간을 더 썼습니다.</p>
+<p>주를 관통한 질문은 하나였습니다. "지금 내가 보고 있는 이 숫자가, 정말 내가 보고 있다고 믿는 그 숫자인가."</p>
+<p>주의 절반은 그 믿음이 몰래 깨지던 자리를 막는 데, 나머지 절반은 "더 좋아 보이는 것이 곧 지금 바꿔야 할 것은 아니다"를 지키는 데 썼습니다.</p>
+<h2>시작: 좋게 나온 수치가 사실은 묵은 데이터였다</h2>
+<p>주의 출발점은 작은 사고였습니다. 사전등록해 돌리던 연구 한 건의 중간 판정에서, 결과가 실제보다 좋게 나왔습니다.</p>
+<p>원인은 모델이 아니라 캐시였습니다. 판정에 쓰는 중간 데이터를 파일로 캐싱해 두는데, 그 캐시가 원천보다 낡은 채로 읽혔습니다.</p>
+<p>고약한 건 아무 에러도 안 난다는 점입니다. 낡은 파일이든 새 파일이든 똑같이 잘 읽히니까요.</p>
+<p>그래서 캐시를 직접 읽던 다섯 군데를 찾아, "이 파일이 원천보다 낡았는가"를 먼저 따지는 같은 검사를 공유 헬퍼 하나로 걸었습니다. 낡았으면 그 자리에서 다시 만들고, 재생성조차 기준에 못 미치면 0이 아닌 코드로 멈춰 버립니다.</p>
+<p>조용히 틀린 답을 내놓는 대신, 시끄럽게 멈춰 서서 사람이 알아채게 만든 겁니다. 이 사고와 겹쳐 있던 연구는 사전등록한 보조 합격선에 걸려 규칙대로 롤백했습니다.</p>
+<h2>같은 "묵은 잣대"가 며칠 뒤 또 나왔다</h2>
+<p>주 중반, 종목을 고르는 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">판단 파이프라인</a>(새 창) 쪽에서 비슷한 결의 사고가 한 번 더 났습니다.</p>
+<p>봇은 장 시작 전에 그날 쓸 랭킹을 한 번 "동결"해 둡니다. 그런데 새벽에 기기가 재부팅되면서 작업 주기 격자가 통째로 밀렸고, 동결 시점에 캐시가 기준보다 "조금 묵은" 상태로 보였습니다.</p>
+<p>얄궂게도 캐시 내용 자체는 멀쩡했습니다. 최신 데이터로 계산된 랭킹이었는데, 파일에 적힌 시각만 늙어 있었던 겁니다.</p>
+<p>"몇 시간 지났는가"라는 나이가 "내용이 신선한가"를 대리하도록 믿은 게 원인이었습니다. 그래서 내용이 최신임을 직접 확인했을 때만 허용 나이를 넉넉히 넓히고, 확인이 안 되면 예전처럼 빡빡하게(fail-closed) 막도록 고쳤습니다.</p>
+<p>캐시 사고와 랭킹 사고는 둘 다 평소엔 잘 맞던 간접 지표가 특수한 날에 어긋나는 걸, 진짜 기준으로 바꿔 메운 일이었습니다.</p>
+<h2>숫자가 진짜인지 지키는 자잘한 손질들</h2>
+<p>같은 결의 손질이 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창)에서도 이어졌습니다.</p>
+<p>하나는 테스트 격리였습니다. 테스트 도중 실제 증권사로 네트워크 요청이 나가고 운영 장부 DB를 직접 열던 틈 두 건을, 통로 자체를 전역 차단하고 전용 복사본을 보도록 떼어냈습니다.</p>
+<p>다른 하나는 비용 정합이었습니다. 봇 내부 장부의 현금이 실제 잔고와 미세하게 어긋났는데, 원인은 비용을 대충 비율로만 잡은 것이었습니다. 수수료·세금과 시장별 절사 규칙까지 맞춰 더 정확히 계산하고, 매도 대금은 총액이 아니라 세금·수수료를 뺀 순액으로 매수 여력에 더하게 바꿨습니다.</p>
+<p><a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">성과 리포트</a>(새 창)에서도 최대 낙폭이 체감보다 너무 작게 찍히는 걸 발견했습니다. 성과 기준점을 재설정한 뒤 리포트가 그 짧은 구간만 보고 낙폭을 재던 탓이라, 입출금을 보정한 전 구간 낙폭을 나란히 함께 표시하게 했습니다.</p>
+<p>보기 좋은 숫자 하나보다, 가장 아팠던 구간까지 보이는 쪽이 정직하니까요.</p>
+<h2>바뀌어도, 실패해도 측정 정의는 흔들리지 않게</h2>
+<p>주 중반엔 오너가 특정 대기업 그룹 계열사들을 매매 대상에서 통째로 빼달라고 했습니다. 성과가 나빠서가 아니라 오너 재량의 판단이었습니다.</p>
+<p>문제는 종목 하나를 지우는 게 아니라 측정이었습니다. 매매 대상의 정의를 중간에 바꾸면, 바꾸기 전과 뒤를 같은 자로 잴 수 없게 됩니다.</p>
+<p>그래서 <strong>제외는 운영 경로에만 적용하고, 과거 성과를 재구성하는 연구·측정 경로는 세상이 그대로인 것처럼</strong> 두었습니다. 제외 종목은 따로 원장에 기록하고, 이미 보유 중인 종목과 겹치면 경보가 울리게 했습니다.</p>
+<p>같은 규율은 매매 필터를 손볼 때도 그대로였습니다. 전일 종가가 기준이던 주문 트리거를 지수 대비 상대 움직임과 상승·하락 국면별 기준으로 바꿔 장중에 적용했는데, 켜기 전에 "이 변경이 나았는지" 나중에 재볼 판정 스크립트부터 먼저 커밋했습니다.</p>
+<p>성과를 다 보고 나서 "이렇게 재면 더 좋아 보이네" 하고 잣대를 맞추는 일을 원천 차단하려는 겁니다. 성과를 무엇에 견줘 잴지도, 종목마다 그 시장 지수를 맞춰 합산하는 시장매칭 기준을 만들어 판정 전에 미리 등록해 뒀습니다.</p>
+<h2>조용히 틀리지 말되, 멈추지도 말자</h2>
+<p>한편으로 이번 주는 "실패를 어떻게 다룰 것인가"의 주이기도 했습니다.</p>
+<p>어느 날 아침 외부 공시에서 재무 데이터를 받아오는 조회가 막히자, 종목 분석이 전종목 실패로 떨어졌습니다. 한 종목의 재무 조회가 예외를 던지면 그 종목 분석 전체가 실패로 처리됐는데, 하필 조회가 다 막히는 날이었던 겁니다.</p>
+<p>재무 수치는 분석이 쓰는 여러 입력 중 하나일 뿐이라, 그 하나가 잠깐 안 들어온다고 분석을 못 할 이유는 없습니다. 그래서 실패를 전체 실패가 아니라 "열화"로 바꿨습니다. 전날 값으로 되돌아가거나, 그마저 없으면 "데이터 없음"으로 표시만 하고 나머지 입력으로 분석을 계속합니다.</p>
+<p>핵심은 실패를 삼키지 않고 겉으로 드러내는 것이었습니다. 열화한 종목엔 꼬리표를 붙이고 경보를 한 번 남깁니다 — 조용히 옛날 값을 쓰면서 최신인 줄 착각하는 게 제일 위험하니까요.</p>
+<p>같은 "포기하지 않기"가 주문 쪽에서도 나왔습니다. 증거금이 모자라 거절된 매수가, 뒤늦게 매도가 체결돼 현금이 생겨도 다음 라운드까지 방치되던 틈을 메웠습니다. 거절된 매수를 대기 큐로 넘겨 여력이 들어오면 그날 안에 한 번 다시 발주하되, 이미 샀는지 여러 신호로 확인해 이중 매수는 막게 했습니다.</p>
+<p>주말의 밤 배치 손질도 결이 같았습니다. 거의 다 끝난 새벽 작업이 사소한 타이밍 때문에 통째로 버려지지 않도록, 새로 시작을 허용하는 마감선과 실패 시 재시도, 그리고 뒤늦게 완주하면 랭킹을 딱 한 번 다시 계산하는 규칙을 넣었습니다.</p>
+<h2>다른 쪽 얼굴: 더 좋아 보여도 서두르지 않기</h2>
+<p>주의 후반은 반대 방향의 결정들이었습니다. 포기하지 않는 게 아니라, 성급하게 밀어붙이지 않는 쪽입니다.</p>
+<p>최근 공개된 새 오픈소스 MoE 모델이 공개 벤치마크상 지금 서빙에 쓰는 모델보다 나아 보여서, 내 환경에서 얼마나 빠른지 재 보려 했습니다. 하지만 프로덕션의 고속 서빙 런타임이 아직 이 모델을 정식 지원하지 않았고, 메모리에 맞는 공식 양자화 체크포인트도 나와 있지 않았습니다.</p>
+<p>억지로 비공식 경로를 끼워 맞추는 대신, 정식 지원이 뜨면 한 번 알려 주는 감시만 걸고 당장 못 쓸 다운로드는 지워 디스크를 비웠습니다. 주말에 커뮤니티·독립 평가를 웹으로 더 조사한 결론도 "웹 근거만으로는 교체를 정당화할 수 없다"였습니다. 속도는 빠른데 품질은 비슷하거나 약간 낮아 보였고, 호환성 리스크도 남아 있었습니다.</p>
+<p>런타임을 지금 올리는 것도 자문해 보니 "지금 올려 봐야 얻는 수익이 사실상 없다"였습니다. 밤 배치는 어차피 새벽에 넉넉히 일찍 끝나니, 속도가 빨라져도 당장 돈으로 바뀌는 지점이 없었던 겁니다.</p>
+<p>그래서 런타임 업그레이드는 나중에 저 새 모델을 실제로 올릴 때 한 번의 이관으로 묶기로 하고, 지금은 "나란히 돌려 비교하는 후보 1순위"로만 올려 뒀습니다.</p>
+<h2>쓰지 않는 그림자를 끈 날</h2>
+<p>같은 판단이 가장 선명하게 드러난 건 주말에 백업 모델을 끈 일이었습니다.</p>
+<p>봇은 밤마다 메인 모델이 돈 뒤, 그보다 더 큰 계열의 모델이 "백업"으로 한 번 더 점수를 냈습니다. 가중치가 0이라 실제 매매엔 전혀 안 쓰이는, 참고용 그림자였습니다.</p>
+<p>원래 이 점수엔 소비자가 있었습니다. 큰 모델을 추천 파이프라인에 정식으로 끼울지 판정하는 장치였죠. 그런데 그 장치는 한참 전에 꺼졌는데도, 백업 모델은 매일 밤 GPU를 30분 남짓 붙잡고 묵묵히 점수를 계속 내고 있었습니다.</p>
+<p>끄기 전에 오너가 "이 큰 모델이 실제로 나았느냐"를 먼저 물어, 두 모델이 고른 종목으로 포트폴리오를 꾸렸다면 어땠을지 여러 설정으로 시뮬레이션했습니다. 결과는 애매했습니다 — 대부분 큰 모델이 아주 조금 뒤처졌지만 그 차이가 통계적으로 0과 구별되지 않았고, 기간을 쪼개면 방향조차 뒤집혔습니다.</p>
+<p>이 시뮬레이션은 다른 AI에게 검증도 맡겼습니다. AI는 "큰 모델이 더 나았다는 근거는 없다"까지만 확인해 줬고, "작은 모델이 더 낫다"는 쪽 결론은 근거가 약하다며 거둬들였습니다.</p>
+<p>그래서 끄는 이유는 성능이 아니었습니다. 애초에 우열을 못 가렸으니까요. 진짜 이유는 그 점수를 받아 쓸 판정 장치가 이미 사라졌다는 데 있었습니다. 쓸모가 불분명하면, 우열이 안 가려졌다는 이유로 붙잡기보다 일단 끄는 쪽이 맞다고 봤습니다.</p>
+<p>코드는 되돌릴 수 있게 남겨 두고, 매일 밤 비던 그 30분을 GPU에 돌려줬습니다.</p>
+<h2>이번 주를 관통한 것</h2>
+<p>소재는 캐시·테스트·비용·유니버스·데이터 장애·모델까지 제각각이었지만, 뿌리는 두 갈래로 모였습니다.</p>
+<p>하나는 "조용히 틀리지 말자"였습니다. 묵은 캐시도, 격리 안 된 테스트도, 가려진 낙폭도, 전부 믿음이 몰래 깨지던 자리였고, 그 자리마다 기계가 스스로 멈추거나 사실을 드러내게 만들었습니다.</p>
+<p>다른 하나는 "더 좋아 보이는 것이 곧 지금 바꿀 것은 아니다"였습니다. 더 빠른 모델도, 더 큰 백업 모델도, 지금 바꿀 이유가 없으면 미루거나 껐습니다.</p>
+<p>실거래에 돈이 붙고 나니, 새 기능을 더하는 것보다 이 두 규율을 지키는 일에 한 주를 통째로 쓰게 됐습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%EC%95%88%EC%A0%84%EC%9E%A5%EC%B9%98/">#안전장치</a> <a href="../../../tags/%EB%AA%A8%EB%8D%B8-%ED%8F%89%EA%B0%80/">#모델 평가</a> <a href="../../../tags/%EC%9A%B4%EC%98%81/">#운영</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-06_devlog/">쓰지 않는 백업 모델 중단 - 더 큰 모델과 비교했지만 우열을 가리지 못했다</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../../devlog/2026-12/2026-12-04_devlog/">증거금 부족으로 거절된 매수 재큐잉 - 매도로 여력이 생기면 같은 날 다시 주문</a></li><li><a href="../../../devlog/2026-12/2026-12-06_devlog/">쓰지 않는 백업 모델 중단 - 더 큰 모델과 비교했지만 우열을 가리지 못했다</a></li><li><a href="../../../devlog/2026-11/2026-11-30_devlog/">묵은 캐시가 만든 성과 오보 - 캐시 신선도 검사를 다섯 곳에 넣다</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
