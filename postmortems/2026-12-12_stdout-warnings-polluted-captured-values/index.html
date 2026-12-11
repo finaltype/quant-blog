@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라이브러리 import 경고가 stdout에 섞여 셸 명령 치환 값을 오염시킨 사고 | 퀀트봇 개발일지</title>
+<meta name="description" content="이틀 사이 두 스크립트가 같은 방식으로 깨졌다. 서브프로세스의 stdout을 $(...)로 통째로 캡처했는데, 거기 선택적 백엔드 import 경고가 섞여 날짜와 경로 값을 오염시켰다. 데이터는 stdout, 진단 메시지는 stderr로 나눴어야 했다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="라이브러리 import 경고가 stdout에 섞여 셸 명령 치환 값을 오염시킨 사고">
+<meta property="og:description" content="이틀 사이 두 스크립트가 같은 방식으로 깨졌다. 서브프로세스의 stdout을 $(...)로 통째로 캡처했는데, 거기 선택적 백엔드 import 경고가 섞여 날짜와 경로 값을 오염시켰다. 데이터는 stdout, 진단 메시지는 stderr로 나눴어야 했다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "라이브러리 import 경고가 stdout에 섞여 셸 명령 치환 값을 오염시킨 사고", "description": "이틀 사이 두 스크립트가 같은 방식으로 깨졌다. 서브프로세스의 stdout을 $(...)로 통째로 캡처했는데, 거기 선택적 백엔드 import 경고가 섞여 날짜와 경로 값을 오염시켰다. 데이터는 stdout, 진단 메시지는 stderr로 나눴어야 했다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-12"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../en/postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">Read in English</a></p>
+<article>
+<h1>라이브러리 import 경고가 stdout에 섞여 셸 명령 치환 값을 오염시킨 사고</h1>
+<p class="post-date"><time datetime="2026-12-12">2026-12-12</time></p>
+<p class="subtitle">이틀 사이 두 스크립트가 같은 방식으로 깨졌다. 서브프로세스의 stdout을 $(...)로 통째로 캡처했는데, 거기 선택적 백엔드 import 경고가 섞여 날짜와 경로 값을 오염시켰다. 데이터는 stdout, 진단 메시지는 stderr로 나눴어야 했다.</p><p>이틀 사이에 자동매매 시스템의 배치 스크립트 두 개가 깨졌습니다. 전혀 상관없어 보이는 두 사고였는데, 끝까지 파보니 원인이 같았습니다.</p>
+<p>한쪽은 날짜 값이 이상하다며 멈췄고, 다른 한쪽은 파일 경로가 틀렸다며 멈췄습니다. 둘 다 범인은 <strong>stdout에 몰래 섞여 들어간 라이브러리 경고 두 줄</strong>이었습니다.</p>
+<h2>무슨 일이 있었나</h2>
+<p>첫 번째는 매일 아침 자동으로 도는 산출 스크립트였습니다. 이 스크립트는 안쪽에서 파이썬을 한 번 호출해 "오늘 기준 날짜"를 받아오고, 그 값을 가지고 뒷단계를 진행합니다.</p>
+<p>그날은 받아온 날짜가 "달력 끝이 ModuleNotFoundError…"처럼 도무지 날짜가 아닌 문자열이 되어 있었습니다. 당연히 뒷단계가 "이건 날짜가 아니다"라며 통째로 실패했습니다.</p>
+<p>이틀 뒤, 이번엔 모델을 새로 배포하는 스크립트의 <strong>마지막 단계</strong>가 조용히 실패했습니다. 이 단계는 방금 배포한 모델 파일을 기준본으로 한 부 복사해두고, 역할별로 나눠 돌리는 상주 프로세스들(<a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">프로세스 분리 구조</a>(새 창))을 새 코드로 재시작하는 일을 합니다.</p>
+<p>그런데 복사 대상 경로를 담아둔 변수에 쓰레기가 섞여 들어가 있었습니다. 복사가 실패했고, 그 뒤에 와야 할 재시작도 실행되지 못했습니다.</p>
+<h2>처음엔 서로 다른 버그라고 생각했다</h2>
+<p>첫 사고는 "날짜 계산 로직이 어딘가 틀렸나" 싶었습니다. 둘째 사고는 "경로를 잘못 조립했나" 싶었습니다.</p>
+<p>증상이 하나는 날짜, 하나는 경로라서 머릿속에서 완전히 다른 서랍에 들어가 있었습니다. 둘을 같은 사건으로 묶어서 볼 이유가 처음엔 없었습니다.</p>
+<p>진단이 어긋난 건, 둘 다 "내가 만든 값 자체가 틀렸다"고 전제했기 때문입니다. 실제로는 값을 만드는 코드가 아니라, 값을 <strong>받아오는 통로</strong>가 오염돼 있었습니다.</p>
+<h2>진짜 원인: $(...)는 stdout을 통째로 삼킨다</h2>
+<p>두 스크립트 모두 셸에서 파이썬을 호출해 그 출력을 명령 치환(<code>var=$(python ...)</code>)으로 받고 있었습니다. 받는 쪽은 "깨끗한 값 하나"가 나올 거라고 믿고 있었습니다 — 한쪽은 날짜 한 줄, 다른 쪽은 경로 한 줄.</p>
+<p>문제는 안쪽 파이썬이 데이터 분석용 라이브러리를 import하는 순간이었습니다. 이 라이브러리는 선택적으로 딸려 오는 백엔드(설치돼 있을 수도, 없을 수도 있는 부가 모듈)를 로드하면서 "이 백엔드가 없어 기능 일부를 건너뜁니다" 같은 경고를 찍습니다.</p>
+<p>그 경고가 <strong>stderr가 아니라 stdout으로</strong> 나갔습니다. 명령 치환은 stdout에 나온 것을 전부, 줄 구분 없이 하나로 이어 붙여 변수에 담습니다. 그래서 변수에는 <code>경고줄1\n경고줄2\n진짜값</code>이 들어갔습니다.</p>
+<p>받는 쪽은 그걸 통째로 "날짜"로, "경로"로 해석하려다 깨진 겁니다. 값을 만드는 코드는 처음부터 멀쩡했습니다. stdout이라는 한 통로에 <strong>기계가 읽을 데이터</strong>와 <strong>사람이 읽을 로그</strong>가 뒤섞여 흐른 게 전부였습니다.</p>
+<h2>왜 평소엔 안 걸렸나</h2>
+<p>이 경고는 항상 나오는 게 아닙니다. 선택적 백엔드가 설치돼 있는지, 그 import가 그 인터프리터에서 처음인지에 따라 나왔다 안 나왔다 합니다.</p>
+<p>손으로 미리 돌려볼 때는 환경이 이미 데워져 있거나 경고가 안 뜨는 상태라, 깨끗한 값이 나와서 멀쩡해 보였습니다. 정작 사고는 정기 스케줄이 새 환경에서 처음 돌 때 터졌습니다.</p>
+<p>"내 환경에선 되는데"의 전형이었습니다. 출력에 섞이는 노이즈가 환경에 따라 달라지면, 로컬 테스트는 통과하고 프로덕션에서만 깨집니다.</p>
+<h2>어떻게 고쳤나</h2>
+<p>급한 불은 받는 쪽에서 방어하는 걸로 껐습니다. stdout을 통째로 믿지 않고, 기대하는 모양(날짜 형식에 맞는 줄)만 뽑아낸 뒤 형식 검증을 거치게 했습니다. 모양이 안 맞으면 조용히 넘어가지 않고 그 자리에서 크게 실패하도록 바꿨습니다.</p>
+<p>날짜 스크립트는 상주 코드라 이렇게 제대로 고쳤습니다. 모델 배포 스크립트는 그날 한 번 쓰고 버리는 일회용이라, 같은 캡처 패턴이 다른 스크립트에도 있는지 먼저 전수 검색(grep)으로 확인했습니다 — 0건이어서 그 스크립트만 손으로 수습했습니다.</p>
+<p>더 근본적인 교훈은, 애초에 통로를 섞지 말았어야 한다는 점입니다. 안쪽 프로그램을 내가 통제할 수 있다면, 기계가 읽을 값만 stdout으로 내보내고 경고·진단은 전부 stderr로 보내야 합니다.</p>
+<h2>일반화하면: stdout은 로그 채널이 아니다</h2>
+<p>이 사고의 뿌리는 "stdout 하나를 데이터 채널과 로그 채널로 동시에 쓰고 있었다"는 데 있습니다. 평소엔 stdout에 데이터만 흐르니 둘이 같은 채널이어도 티가 안 납니다.</p>
+<p>그러다 누군가(여기선 import되는 라이브러리) 그 채널에 사람용 메시지를 한 줄 흘리는 순간, 기계가 읽는 쪽이 조용히 오염됩니다. <code>$(...)</code>든 파이프든, 받는 쪽은 "stdout에 나온 건 전부 데이터"라고 가정하기 때문입니다.</p>
+<p>그래서 규칙은 단순합니다. <strong>기계가 파싱할 값은 stdout, 사람이 읽을 로그·경고·진단은 stderr.</strong> 유닉스가 애초에 채널을 둘로 나눠둔 이유가 이것입니다.</p>
+<p>통제권이 어디 있느냐로 대응이 갈립니다. 안쪽 프로그램이 내 것이면, 출력을 두 채널로 깔끔히 분리합니다. 내 것이 아니고 멋대로 stdout에 경고를 찍는다면(서드파티 라이브러리에서 흔합니다), 경계에서 방어해야 합니다 — 받은 걸 통째로 쓰지 말고, 기대하는 <strong>정확한 모양만 뽑아내 검증하고</strong>, 안 맞으면 크게 실패시키는 겁니다.</p>
+<p>마지막으로, 이런 오염은 환경을 탑니다. 로컬에서 깨끗하게 나왔다고 안심하지 말고, 경고가 튀어나올 수 있는 깨끗한/새 환경에서 한 번은 돌려봐야 합니다. 같은 버그가 이틀 만에 서로 다른 두 스크립트에서 똑같이 재현됐다는 건, 이게 한 스크립트의 실수가 아니라 제 코드베이스에 퍼져 있던 하나의 패턴이었다는 뜻이었습니다.</p>
+</article>
+<p class="tags"><a href="../../tags/%EB%94%94%EB%B2%84%EA%B9%85/">#디버깅</a> <a href="../../tags/%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4%ED%92%88%EC%A7%88/">#소프트웨어품질</a> <a href="../../tags/postmortem/">#postmortem</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../postmortems/2026-12-05_cache-age-is-not-freshness/">캐시 신선도 검사가 재부팅 뒤 오작동한 이유 - 경과 시간은 최신성이 아니다</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../postmortems/2026-12-05_cache-age-is-not-freshness/">캐시 신선도 검사가 재부팅 뒤 오작동한 이유 - 경과 시간은 최신성이 아니다</a></li><li><a href="../../postmortems/2026-11-28_cancel-api-rejected-by-silent-type-mismatch/">주문 취소 API가 첫 실사용에서 거절된 이유 - 숫자 타입 불일치와 삼켜진 에러</a></li><li><a href="../../postmortems/2026-11-21_scheduled-run-failed-but-consumed-its-slot/">예약 작업이 전부 실패했는데도 일회용 슬롯을 소진한 버그 - 아무 일도 안 한 실행이 자원을 먹었다</a></li></ul>
+</aside>
+<footer class="site"><a href="../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
