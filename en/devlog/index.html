@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Devlog | Quant Bot Devlog</title>
-<meta name="description" content="All Devlog posts (131)">
+<meta name="description" content="All Devlog posts (132)">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/">
 <link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/">
 <link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/">
 <link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Devlog">
-<meta property="og:description" content="All Devlog posts (131)">
+<meta property="og:description" content="All Devlog posts (132)">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Devlog", "description": "All Devlog posts (131)", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Devlog", "description": "All Devlog posts (132)", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -46,8 +46,9 @@
 <p class="lang-switch"><a href="../../devlog/">한국어로 보기</a></p>
 <article>
 <h1>Devlog</h1>
-<p class="subtitle">All Devlog posts (131)</p>
+<p class="subtitle">All Devlog posts (132)</p>
 <ul>
+<li><a href="../../en/devlog/2026-12/2026-12-13_weekly/">Starting the US-Market Expansion - A Separate Repo and New Market Data Collection</a><div class="sub">As I began the long-blocked expansion into US single stocks, I stood up a repository fully separated from domestic operations and installed fresh news, filing, and price collectors for the US market. At home, I consolidated my brokerage connections down to one and passed a scheduled performance-judgment checkpoint.</div></li>
 <li><a href="../../en/devlog/2026-12/2026-12-06_weekly/">Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change</a><div class="sub">I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs - and I deferred faster or better-looking model and runtime swaps with &quot;no reason to change now.&quot;</div></li>
 <li><a href="../../en/devlog/2026-12/2026-12-06_devlog/">Shutting down an unused backup model - the comparison with a larger model couldn&#x27;t decide a winner</a><div class="sub">Every night a backup model burned half an hour of GPU to produce scores nobody consumed. I ran a portfolio simulation to see whether the larger model was actually better, but the difference was buried in noise, and the real reason for shutting it down turned out to be not performance but that the process meant to consume those scores was already gone.</div></li>
 <li><a href="../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a><div class="sub">Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I changed it so the rejected buy is handed to a pending queue and re-ordered that same day once the cash arrives.</div></li>

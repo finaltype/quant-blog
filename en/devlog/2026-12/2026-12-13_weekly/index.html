@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting the US-Market Expansion - A Separate Repo and New Market Data Collection | Quant Bot Devlog</title>
+<meta name="description" content="As I began the long-blocked expansion into US single stocks, I stood up a repository fully separated from domestic operations and installed fresh new…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Starting the US-Market Expansion - A Separate Repo and New Market Data Collection">
+<meta property="og:description" content="As I began the long-blocked expansion into US single stocks, I stood up a repository fully separated from domestic operations and installed fresh new…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-13_weekly/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Starting the US-Market Expansion - A Separate Repo and New Market Data Collection", "description": "As I began the long-blocked expansion into US single stocks, I stood up a repository fully separated from domestic operations and installed fresh new…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-13_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-13"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-13_weekly/">한국어로 보기</a></p>
+<article>
+<h1>Starting the US-Market Expansion - A Separate Repo and New Market Data Collection</h1>
+<p class="post-date"><time datetime="2026-12-13">2026-12-13</time></p>
+<p class="subtitle">As I began the long-blocked expansion into US single stocks, I stood up a repository fully separated from domestic operations and installed fresh news, filing, and price collectors for the US market. At home, I consolidated my brokerage connections down to one and passed a scheduled performance-judgment checkpoint.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>The week I opened a long-shut door</h2>
+<p>The turning point this week was clear. The owner lifted the long-standing "we don't do this" guard against expanding into US single-stock investing.</p>
+<p>So most of the week went to "how do I attach the <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">whole system</a>(new tab) that runs domestically onto a new market."</p>
+<p>The short version: I stood up the US side as its own repository, fully separated from domestic operations, and started by laying down data collection fit for that market.</p>
+<h2>Where to put it — from same repo to full separation</h2>
+<p>The first idea started light. Add one US folder inside the existing repo and share the model and decision code as-is.</p>
+<p>But the structure changed twice within a few days. Same repo → a working copy → and finally a fully independent repository.</p>
+<p>The reason was singular. I wanted to cut off, at the root, any chance that US experiments could touch domestic live trading.</p>
+<p>If you split the data, environment, and config wholesale, then no matter what goes wrong on one side, there's no path for it to leak into the other side's live account.</p>
+<p>Even while separating, I kept the principle of "don't reinvent the wheel." The <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">decision engine</a>(new tab) that picks tickers and the shared utilities were reused as-is; only the input data and a few per-market defaults changed.</p>
+<h2>A new market needed new data</h2>
+<p>Unlike the domestic system, which runs on years of data, the US side was bare ground. So much of this week went into installing new collectors in the <a href="https://finaltype.github.io/quant-blog/en/architecture/02_data_archive/" target="_blank" rel="noopener noreferrer">data archive</a>(new tab).</p>
+<p>I built new collectors pulling filings, news, and prices from public, free sources. The common rules were "never overwrite a raw item once fetched (write-once)" and "respect each source's rate limit and pull slowly."</p>
+<p>A lesson came right away. When one source went temporarily down, there was a flaw where even its "I'm down" response got permanently stored as if it were a valid original.</p>
+<p>So I changed it to not store transient-failure responses but retry instead, distinguishing real data from outage messages.</p>
+<p>For historical news, rather than digging deep to scrape the past, I chose to accumulate from now forward — because an advisory AI pointed out the trap of corrupting the future while trying to retroactively fill the past.</p>
+<h2>The order path and broker cleanup</h2>
+<p>Even for a new market, the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">execution and safety layer</a>(new tab) where orders actually go out — I decided to use the domestic one as-is.</p>
+<p>I only ported a new connection for overseas orders, sharing resources like tokens and rate limits with the domestic side while keeping the paths split.</p>
+<p>Coincidentally, the same week saw the opposite cleanup on the domestic side. I pulled out the secondary brokerage connection I'd been using and consolidated down to a single primary one.</p>
+<p>Intraday change rates, the performance-comparison baseline, and overnight alerts — every path that had been hanging on the secondary broker got peeled off one by one and moved to the primary.</p>
+<p>It was a cleanup to kill the "which side's number is real?" confusion that came from running both in parallel.</p>
+<h2>Run the shadow first — nailing down the validation in advance</h2>
+<p>I didn't push the US expansion straight to live trading. First I set up a shadow stage that only produces scores without staking money, and nailed down its rules in advance.</p>
+<p>The core was "don't fit the yardstick after seeing the result." Only after registering, so that not a single line could change, what to train on, what to score with, and when to declare pass or fail did I start running it.</p>
+<p>In this process I accepted failure by the rules too. I tried adding one more reinforcement-learning-style member on the US side, but it tripped the pre-set bar of "at this noise level you can't get discriminating power," so I stopped it on the spot.</p>
+<p>A real account will only open after the shadow runs long enough, and only in a dedicated account funded with the owner's personal money.</p>
+<h2>Domestic scheduled judgment and a model-swap review</h2>
+<p>Busy as the US side was, domestic operations still passed a pre-set checkpoint.</p>
+<p>It was the spot where several nights of live-trading performance get judged by fixed rules; this window didn't clear the target hurdle, so it moved to the next-stage path.</p>
+<p>I also dropped the long-deferred "should I cut trading turnover?" review. There was no clear edge in simulation, so the advisory AI recommended "no reason to change now," and I followed it.</p>
+<p>Separately, I weighed whether to swap the LLM used in the recommendation pipeline for a new-generation open-source candidate. I downloaded two quantization variants, measured speed in my environment, and tested how throughput shifts as I vary the GPU power setting.</p>
+<p>It's not a conclusion yet. I decided to move only after official serving support lands, and for now I'm just organizing the test results into a document.</p>
+<h2>A week of splitting the to-do list across models</h2>
+<p>Since the workload was several times the usual, I reworked how I work too.</p>
+<p>I started using a simple scheme that hands out the piled-up tasks to different AI agents by difficulty. Hard investigation and judgment go to larger models; mechanical cleanup goes to lighter ones.</p>
+<p>With big code changes bunched up, I also had one AI code-review the last two weeks of changes wholesale.</p>
+<p>The important findings from it were bundled and applied after the market closed — to avoid touching operational code during trading hours.</p>
+<h2>What ran through the week</h2>
+<p>The subjects ranged wide — repo structure, data collection, order paths, model swaps — but the root was one. Go out to a new market without making what already runs dangerous.</p>
+<p>So the US side was split off completely from the domestic one, and money will only be staked after the shadow stage.</p>
+<p>Expand boldly, connect carefully — that was this week's balance point.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/quant/">#quant</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-06_weekly/">Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

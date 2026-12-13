@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미국 주식으로 확장 착수 - 독립 저장소 분리와 새 시장 데이터 수집 | 퀀트봇 개발일지</title>
+<meta name="description" content="오랫동안 막아뒀던 미국 개별주 확장을 시작하면서, 국내 운영과 완전히 분리된 저장소를 세우고 미국 시장용 뉴스·공시·시세 수집기를 새로 깔았다. 국내에서는 쓰던 증권사 연결을 하나로 통일하고 정기 성과 판정 체크포인트를 지났다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-13_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="미국 주식으로 확장 착수 - 독립 저장소 분리와 새 시장 데이터 수집">
+<meta property="og:description" content="오랫동안 막아뒀던 미국 개별주 확장을 시작하면서, 국내 운영과 완전히 분리된 저장소를 세우고 미국 시장용 뉴스·공시·시세 수집기를 새로 깔았다. 국내에서는 쓰던 증권사 연결을 하나로 통일하고 정기 성과 판정 체크포인트를 지났다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "미국 주식으로 확장 착수 - 독립 저장소 분리와 새 시장 데이터 수집", "description": "오랫동안 막아뒀던 미국 개별주 확장을 시작하면서, 국내 운영과 완전히 분리된 저장소를 세우고 미국 시장용 뉴스·공시·시세 수집기를 새로 깔았다. 국내에서는 쓰던 증권사 연결을 하나로 통일하고 정기 성과 판정 체크포인트를 지났다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-13_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-13"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-13_weekly/">Read in English</a></p>
+<article>
+<h1>미국 주식으로 확장 착수 - 독립 저장소 분리와 새 시장 데이터 수집</h1>
+<p class="post-date"><time datetime="2026-12-13">2026-12-13</time></p>
+<p class="subtitle">오랫동안 막아뒀던 미국 개별주 확장을 시작하면서, 국내 운영과 완전히 분리된 저장소를 세우고 미국 시장용 뉴스·공시·시세 수집기를 새로 깔았다. 국내에서는 쓰던 증권사 연결을 하나로 통일하고 정기 성과 판정 체크포인트를 지났다.</p><h2>오래 막아뒀던 문을 연 주</h2>
+<p>이번 주의 전환점은 분명했습니다. 오랫동안 "하지 않는다"로 걸어뒀던 미국 개별주 투자로의 확장을, 오너가 풀어준 겁니다.</p>
+<p>그래서 한 주의 대부분이 "국내에서 돌던 <a href="https://finaltype.github.io/quant-blog/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">전체 시스템</a>(새 창)을 어떻게 새 시장에 붙일 것인가"에 쏠렸습니다.</p>
+<p>결과만 먼저 말하면, 미국용을 국내 운영과 완전히 분리된 별도 저장소로 세우고, 그 시장에 맞는 데이터 수집부터 새로 깔기 시작했습니다.</p>
+<h2>어디에 둘 것인가 — 같은 저장소에서 완전 분리로</h2>
+<p>처음 구상은 가볍게 시작했습니다. 기존 저장소 안에 미국용 폴더 하나를 더 두고, 모델·판단 코드를 그대로 공유하는 방식이었죠.</p>
+<p>하지만 며칠 사이 구조가 두 번 바뀌었습니다. 같은 저장소 → 작업 복사본 → 결국 완전히 독립된 저장소로요.</p>
+<p>이유는 하나였습니다. 미국용 실험이 국내 실거래를 건드릴 가능성을 원천 차단하고 싶었습니다.</p>
+<p>데이터·환경·설정을 통째로 갈라 두면, 한쪽에서 뭘 잘못 돌려도 다른 쪽 운영 계좌로 새어 들어갈 길이 없습니다.</p>
+<p>분리하면서도 "바퀴를 다시 발명하지 않는다"는 원칙은 지켰습니다. 종목을 고르는 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">판단 엔진</a>(새 창)과 공통 유틸은 그대로 재사용하고, 바꾸는 건 입력 데이터와 몇몇 시장별 기본값뿐이게 했습니다.</p>
+<h2>새 시장엔 새 데이터가 필요했다</h2>
+<p>국내 시스템이 몇 년치 데이터 위에서 돌던 것과 달리, 미국 쪽은 맨땅이었습니다. 그래서 이번 주 많은 시간이 <a href="https://finaltype.github.io/quant-blog/architecture/02_data_archive/" target="_blank" rel="noopener noreferrer">데이터 아카이브</a>(새 창)에 새 수집기를 까는 데 들어갔습니다.</p>
+<p>공시·뉴스·시세 세 갈래를 각각 공개·무료 출처에서 받아오는 수집기를 새로 만들었습니다. 공통 규칙은 "한 번 받은 원본은 다시 안 덮는다"와 "출처 요청 한도를 지켜 천천히 받는다"였습니다.</p>
+<p>바로 교훈도 나왔습니다. 한 출처가 일시적으로 먹통이 됐을 때, 그 "먹통입니다" 응답까지 정상 원본인 양 영구 저장해 버린 결함이 있었습니다.</p>
+<p>그래서 일시 장애 응답은 저장하지 않고 재시도하도록, 진짜 데이터와 장애 문구를 구분하게 고쳤습니다.</p>
+<p>과거 뉴스는 깊이 파고들어 긁어오는 대신, 지금부터 앞으로 쌓는 쪽을 택했습니다 — 과거를 소급해 맞추려다 미래를 오염시키는 함정을 자문 AI가 짚어줬기 때문입니다.</p>
+<h2>주문 경로와 증권사 정리</h2>
+<p>새 시장이라도 주문이 실제로 나가는 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">실행·안전장치 계층</a>(새 창)은 국내 것을 그대로 쓰기로 했습니다.</p>
+<p>해외 주문용 연결만 새로 이식하고, 토큰·요청 제한 같은 자원은 국내와 공유하되 경로는 갈라 두는 식이었습니다.</p>
+<p>공교롭게 같은 주에 국내 쪽에서는 정반대 정리가 있었습니다. 그동안 보조로 쓰던 증권사 연결을 전부 걷어내고, 주력 한 곳으로 통일한 겁니다.</p>
+<p>장중 등락률, 성과 대조 기준, 밤사이 알림까지 보조 쪽에 걸려 있던 경로를 하나씩 떼어내 주력 쪽으로 옮겼습니다.</p>
+<p>둘을 병행하며 생기던 "어느 쪽 숫자가 진짜냐"는 혼선을 없애려는 정리였습니다.</p>
+<h2>그림자부터 돌리기 — 섀도 검증을 먼저 못 박다</h2>
+<p>미국 확장을 "바로 실거래"로 밀어붙이지는 않았습니다. 먼저 돈을 걸지 않고 점수만 내보는 섀도(그림자) 단계를 두고, 그 규칙을 미리 못 박아 뒀습니다.</p>
+<p>핵심은 "결과를 보고 나서 잣대를 맞추지 않기"였습니다. 무엇을 학습하고 무엇으로 채점할지, 언제 합격·불합격을 판정할지를 한 줄도 바꿀 수 없게 미리 등록한 뒤에야 돌리기 시작했습니다.</p>
+<p>이 과정에서 실패도 규칙대로 받아들였습니다. 강화학습 계열 멤버를 미국 쪽에 하나 더 넣어보려다, 사전에 정한 "이 정도 잡음이면 판별력이 안 나온다"는 기준에 걸려 그 자리에서 중단했습니다.</p>
+<p>실계좌는 섀도를 충분히 거친 뒤에, 오너 개인 자금으로 연 전용 계좌에서만 열기로 했습니다.</p>
+<h2>국내 정기 판정과 모델 교체 검토</h2>
+<p>미국 쪽이 바빴지만 국내 운영도 정해둔 체크포인트를 지났습니다.</p>
+<p>여러 밤 치 실거래 성과를 정해둔 규칙대로 판정하는 자리였는데, 이번 창은 목표 허들을 넘지 못해 다음 단계 경로로 넘어갔습니다.</p>
+<p>함께 미뤄오던 "매매 회전을 줄일까" 재검토도 접었습니다. 시뮬레이션상 뚜렷한 우위가 없어서, 자문 AI도 "지금 바꿀 이유 없음"으로 권고했고 그대로 따랐습니다.</p>
+<p>한편 추천 파이프라인에 쓰는 LLM을 새 세대 오픈소스 후보로 바꿀지도 저울질했습니다. 두 가지 양자화 버전을 받아 내 환경에서 속도를 재고, GPU 전력 설정을 바꿔가며 처리량이 어떻게 달라지는지도 실측했습니다.</p>
+<p>아직 결론은 아닙니다. 정식 서빙 지원이 뜬 뒤에 넘어가기로 하고, 지금은 시험 결과만 문서로 정리해 두는 단계입니다.</p>
+<h2>할 일을 모델별로 나눠 돌린 한 주</h2>
+<p>작업량이 평소의 몇 배였던 만큼, 일하는 방식도 손봤습니다.</p>
+<p>쌓인 할 일을 난이도에 따라 서로 다른 AI 에이전트에 나눠 맡기는 간단한 분배 방식을 새로 썼습니다. 어려운 조사·판정은 더 큰 모델에, 기계적인 정리는 가벼운 모델에 던지는 식입니다.</p>
+<p>큰 코드 변경이 몰린 뒤라, 지난 2주치 변경을 한 AI에게 통째로 코드리뷰시키기도 했습니다.</p>
+<p>거기서 나온 중요한 지적들은 장이 끝난 뒤 묶어서 반영했습니다 — 장중에 운영 코드를 건드리지 않으려고요.</p>
+<h2>이번 주를 관통한 것</h2>
+<p>소재는 저장소 구조·데이터 수집·주문 경로·모델 교체까지 넓었지만, 뿌리는 하나였습니다. 새 시장으로 나가되, 기존에 돌던 것을 위험하게 만들지 않기.</p>
+<p>그래서 미국용은 국내와 완전히 갈라 두고, 돈은 섀도 단계를 거친 뒤에야 걸기로 했습니다.</p>
+<p>확장은 과감하게, 연결은 조심스럽게 — 그게 이번 주의 균형점이었습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%ED%80%80%ED%8A%B8/">#퀀트</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-06_weekly/">실거래 뒤 측정 신뢰성을 다진 주 - 조용히 틀리지 않게, 더 좋아 보여도 서두르지 않게</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
