@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #llm | Quant Bot Devlog</title>
-<meta name="description" content="12 posts tagged &#x27;llm&#x27;.">
+<meta name="description" content="13 posts tagged &#x27;llm&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/llm/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #llm">
-<meta property="og:description" content="12 posts tagged &#x27;llm&#x27;.">
+<meta property="og:description" content="13 posts tagged &#x27;llm&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/llm/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #llm", "description": "12 posts tagged 'llm'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/llm/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #llm", "description": "13 posts tagged 'llm'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/llm/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,8 +43,9 @@
 
 <article>
 <h1>Posts tagged #llm</h1>
-<p class="subtitle">12 posts tagged &#x27;llm&#x27;.</p>
+<p class="subtitle">13 posts tagged &#x27;llm&#x27;.</p>
 <ul>
+<li><a href="../../../en/postmortems/2026-12-19_truncated-llm-output-invalidated-model-comparison/">A Server-Side Token Cap Truncated My LLM Output and Invalidated a Model Comparison</a><div class="sub">A new reasoning model looked worse than the one in production in a blind comparison. The real cause was the server silently clipping output at a cap lower than what the client requested — and scoring a truncated response as a &quot;wrong answer&quot; measures your token budget, not the model.</div></li>
 <li><a href="../../../en/devlog/2026-09/2026-09-29_devlog/">R9700 Backup GPU Total Failure - Getting the Cause Wrong Twice</a><div class="sub">The self-healing I wired in last night didn&#x27;t work at all this time, and while bringing back missing stocks I reversed my diagnosis twice.</div></li>
 <li><a href="../../../en/devlog/2026-09/2026-09-28_devlog/">R9700 Backup GPU - Wiring Self-Healing In and Rechecking the Concurrency Bump</a><div class="sub">I wired an actual fix action onto yesterday&#x27;s dead-slot detector, and found that raising concurrent requests further was based on a wrong premise.</div></li>
 <li><a href="../../../en/devlog/2026-09/2026-09-27_devlog/">R9700 Backup GPU - Bottleneck Root Cause and a Dead-Slot Detector</a><div class="sub">I found why the backup path doesn&#x27;t get faster with more concurrent requests, and built a detector that catches a slot dying and spewing runaway output.</div></li>
