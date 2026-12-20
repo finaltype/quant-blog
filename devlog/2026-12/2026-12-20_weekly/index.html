@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뉴스 분석 LLM을 새 세대 모델로 교체하고 일정을 GPU 경합에 맞춰 재배치 | 퀀트봇 개발일지</title>
+<meta name="description" content="뉴스를 읽고 의견을 내는 LLM을 새 세대 모델로 바꿔 모의 미국장에 먼저 올리고 국내에도 적용했다. 밤에 도는 미국장과 GPU가 겹쳐 국내 분석 일정도 아침으로 옮겼다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-20_weekly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-20_weekly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-20_weekly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-20_weekly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="뉴스 분석 LLM을 새 세대 모델로 교체하고 일정을 GPU 경합에 맞춰 재배치">
+<meta property="og:description" content="뉴스를 읽고 의견을 내는 LLM을 새 세대 모델로 바꿔 모의 미국장에 먼저 올리고 국내에도 적용했다. 밤에 도는 미국장과 GPU가 겹쳐 국내 분석 일정도 아침으로 옮겼다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-20_weekly/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "뉴스 분석 LLM을 새 세대 모델로 교체하고 일정을 GPU 경합에 맞춰 재배치", "description": "뉴스를 읽고 의견을 내는 LLM을 새 세대 모델로 바꿔 모의 미국장에 먼저 올리고 국내에도 적용했다. 밤에 도는 미국장과 GPU가 겹쳐 국내 분석 일정도 아침으로 옮겼다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-20_weekly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-20"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12-20_weekly/">Read in English</a></p>
+<article>
+<h1>뉴스 분석 LLM을 새 세대 모델로 교체하고 일정을 GPU 경합에 맞춰 재배치</h1>
+<p class="post-date"><time datetime="2026-12-20">2026-12-20</time></p>
+<p class="subtitle">뉴스를 읽고 의견을 내는 LLM을 새 세대 모델로 바꿔 모의 미국장에 먼저 올리고 국내에도 적용했다. 밤에 도는 미국장과 GPU가 겹쳐 국내 분석 일정도 아침으로 옮겼다.</p><h2>이번 주의 중심축 — 분석 엔진 세대 교체</h2>
+<p>이번 주는 한 가지 교체가 거의 모든 다른 작업을 끌고 다녔습니다.</p>
+<p>뉴스와 공시를 읽고 종목에 대한 의견을 내는 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">LLM 분석 담당</a>(새 창)을, 새 세대 오픈웨이트 모델로 바꾼 겁니다.</p>
+<p>모델 하나를 갈아끼우는 일처럼 보이지만, 실제로는 일정·예비 모델·품질 점검이 전부 여기에 딸려 움직였습니다.</p>
+<h2>모의 미국장에 먼저, 국내는 뒤에</h2>
+<p>순서는 조심스럽게 잡았습니다. 돈이 실제로 나가지 않는 <a href="https://finaltype.github.io/quant-blog/architecture/06_paper_trading_validation/" target="_blank" rel="noopener noreferrer">모의 미국장</a>(새 창)에 먼저 새 모델을 올려 본 거죠.</p>
+<p>주 중반에 모의 미국장에서 새 모델이 첫 프로덕션 실행을 마쳤고, 사람이 결과를 검수해 통과시켰습니다.</p>
+<p>국내는 주말에야 손댔습니다. 실거래가 걸려 있는 쪽이라 더 신중하게, 합격·불합격 기준을 먼저 못 박아 두고 비교 시험을 돌렸습니다.</p>
+<h2>한자가 섞여 나오는 문제</h2>
+<p>국내 적용에서 걸린 건 뜻밖에도 출력 품질이었습니다. 새 모델이 한국어 코멘트 중간에 한자를 섞어 내거나, 특정 종목 뉴스 구간에서 같은 문장을 반복해서 쏟아내는 일이 있었습니다.</p>
+<p>처음엔 "사고(thinking) 모드를 켜면 나아질까" 하고 시험해 봤습니다. 하지만 미리 정해둔 기준으로 이름을 가린 채 세 구성을 블라인드로 대조해 보니, 사고 모드를 켠 쪽이 꼭 낫지는 않았습니다.</p>
+<p>결국 다른 처방을 택했습니다. 분석 지시를 영어로 주고 한자 사용을 막는 프로필을 켜니, 반복과 한자 섞임이 눈에 띄게 줄었습니다.</p>
+<p>이 과정에서 "결과를 보고 나서 기준을 맞추지 않는다"는 규칙을 지키려 애썼습니다. 무엇을 합격으로 볼지 사전에 등록해 두고, 그 기준대로만 채택 여부를 판단했습니다.</p>
+<p>예비·대체용으로 뒤에 세워 둔 모델도 같은 흐름에서 한 단계 가벼운 것으로 내렸습니다. 주력이 바뀌었으니, 비상시 대신 들어갈 모델도 지금 하드웨어 한 장에 편하게 올라가는 크기로 맞춘 겁니다.</p>
+<h2>밤에 도는 미국장이 아침 일정을 밀어냈다</h2>
+<p>새 시장을 붙이면서 예고된 충돌이 하나 터졌습니다. 모의 미국장은 한국 시각으로 밤에 도는데, 그 시간대에 GPU를 쓰는 작업이 생긴 겁니다.</p>
+<p>그런데 국내 분석 작업도 원래 자정 넘은 시각에 GPU를 길게 썼습니다. 둘을 같은 밤에 함께 돌리면 자원이 정면으로 부딪칩니다.</p>
+<p>그래서 국내 쪽 무거운 분석 일정을 이른 아침으로 옮겼습니다. <a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">프로세스를 쪼개 자원 경합을 줄이는</a>(새 창) 평소 원칙을, 이번엔 "시간대를 겹치지 않게 미는" 형태로 적용한 셈입니다.</p>
+<p>옮기기 전에 "장전 뉴스가 그 시각이면 충분히 모였는지"를 따로 조사했습니다. 일정은 감이 아니라 실제 기사 도착 분포를 보고 정했습니다.</p>
+<p>같이 밤사이 정산 작업 시각도 앞으로 당겼습니다. 서로 창(window)이 겹치지 않도록, 각 작업이 GPU를 독점하는 구간을 줄 세운 겁니다.</p>
+<h2>정산 예측을 "마지막 날만" 으로 — 동등성부터 확인하고</h2>
+<p>성과 정산에 쓰는 Transformer 예측도 손봤습니다. 원래는 긴 구간을 통째로 예측했는데, 정산에는 사실 마지막 하루 값만 필요했습니다.</p>
+<p>그래서 마지막 날 하나만 예측하도록 범위를 줄였습니다. 이 한 번의 수정으로 예측에 걸리던 시간이 몇 분대에서 거의 즉시 수준으로 떨어졌습니다.</p>
+<p>다만 "빨라졌다"보다 먼저 확인한 건 "결과가 같냐"였습니다. 여러 날치 입력으로 예전 방식과 새 방식의 출력이 완전히 일치하는지 자동 비교 테스트를 만들어 모두 통과한 뒤에야 바꿨습니다.</p>
+<p>학습 범위를 상위 종목으로 좁히는 안도 나왔지만, 그건 자문 AI가 "먼저 측정부터 하고 내년에 적용하라"고 선을 그어, 이번 주에 바로 집행하지는 않았습니다.</p>
+<h2>배당을 수익률에 제대로 반영하다</h2>
+<p>주 초에는 돈 계산 쪽을 정리했습니다. 그동안 배당금이 성과 숫자에 들쭉날쭉 반영되던 걸, 리포트·장후 요약·지수 비교까지 전부 "배당 포함" 기준으로 통일했습니다.</p>
+<p>배당락은 지났는데 아직 입금 전인 미수 배당도 따로 표시하게 했습니다. 아직 안 들어온 돈이라도 이미 내 몫인 건 눈에 보이게 한 겁니다.</p>
+<p>같이 재무 입력의 결함 세 가지도 수리했습니다. 공시 데이터 출처가 일시적으로 먹통일 때 옛 분기 수치를 조용히 가져다 쓰던 문제, 이른 공시를 놓치던 문제, 글자가 섞인 종목코드를 조회하다 실패하던 문제였습니다.</p>
+<p>우선주의 위험 신호를 조회하는 경로도 고쳤습니다. 어떤 종목은 그동안 기록에서 계속 빠지고 있었는데, 우선주 공시 대신 그 보통주 공시를 보도록 바꾸니 비로소 잡혔습니다.</p>
+<h2>안 보이던 것들을 보이게 — 감시 손질</h2>
+<p><a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창) 쪽도 여러 군데 보강했습니다.</p>
+<p>가장 중요한 건 "매수가 통째로 막혔는데 조용하던" 상황을 드러낸 일입니다. 특정 묶음의 매수가 전부 차단되거나 현금 부족으로 빠질 때, 예전엔 그냥 정상처럼 보였습니다. 이제 라운드 알림에 그 축을 표시하고, 아무것도 발주되지 않으면 따로 알립니다.</p>
+<p>이 결함은 모의 미국장 쪽 점검에서 같은 모양으로 먼저 발견됐고, 국내에도 똑같이 숨어 있었습니다. 실제로 지난달에 한 번 조용히 발생한 적도 있었습니다.</p>
+<p>모의 미국장 자동 경로가 살아 있는지 보는 "데드맨" 점검도 넣었습니다. 일정 시간 넘게 신호가 없으면 빨간불을 띄우는, 읽기만 하는 감시입니다.</p>
+<p>분석 런이 끝난 뒤 리포트가 같은 문장을 반복해 폭주하면 알리는 경보도 붙였습니다. 이것도 알림만 할 뿐, 등급이나 매매에는 손대지 않습니다.</p>
+<h2>1월을 위한 밑작업 — 지정가 기록 모드</h2>
+<p>마지막으로 다음 달에 돌려볼 실험의 준비를 깔아 뒀습니다. 시장가 대신 지정가로 주문했을 때 체결이 어떻게 달라지는지 A/B로 비교하는 실험입니다.</p>
+<p>이번 주엔 발주 방식은 전혀 건드리지 않고, "기록 모드"만 켰습니다. 주문이 나갈 때의 1호가·적격 여부·배정 결과를 그냥 적어 두기만 하는 겁니다.</p>
+<p>실험 설계도 사전에 등록해 뒀습니다. 돌리기 전부터 "무엇을 어떻게 비교할지"를 고정해, 나중에 결과를 보고 유리하게 해석하는 걸 막으려는 장치입니다.</p>
+<p>전체적으로 이번 주는 "새 분석 엔진을 안전하게 들이고, 그걸 둘러싼 일정과 감시를 그에 맞춰 다시 짠" 한 주였습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%ED%80%80%ED%8A%B8/">#퀀트</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-13_weekly/">미국 주식으로 확장 착수 - 독립 저장소 분리와 새 시장 데이터 수집</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
