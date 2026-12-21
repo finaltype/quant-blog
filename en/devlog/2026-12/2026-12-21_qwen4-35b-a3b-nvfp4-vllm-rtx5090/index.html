@@ -131,7 +131,7 @@
 </table>
 <p>The RadixArk build keeps the non-expert layers and the MTP layer in BF16, so it uses more GPU memory. That halves the KV cache, and concurrency hit the wall right away.</p>
 <p>Dropping the vision encoder raised the RedHat build's KV cache to about 300k tokens. That is what removed queuing at 10 concurrent.</p>
-<p>The catch is that the RedHat build loads its n-gram table into host RAM, about 41GB. On a 60GB machine that is tight: during testing, kernel compilation overlapped with it and swap filled to 64GB. Installing precompiled kernels and capping parallel compilation at 2 fixed it.</p>
+<p>The catch is that the RedHat build loads its n-gram table into host RAM, about 41GB. On a 64GB machine that is tight: during testing, kernel compilation overlapped with it and swap filled to 64GB. Installing precompiled kernels and capping parallel compilation at 2 fixed it.</p>
 <h2>Stray Chinese characters</h2>
 <p>In the first test, each report had a median of 249 Chinese characters mixed into Korean text. The 27B had 3.</p>
 <p>Counting where they came from pointed at debate text written in Korean. Per debate or judgment message, Korean text averaged 25.4 Chinese characters; English text averaged 0.6.</p>
