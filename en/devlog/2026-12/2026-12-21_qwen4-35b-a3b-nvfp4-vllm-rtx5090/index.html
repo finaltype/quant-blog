@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B-A3B NVFP4 on vLLM - 3x Faster Stock Analysis on One RTX 5090 | Quant Bot Devlog</title>
+<meta name="description" content="I switched my stock-analysis LLM from Qwen3.8-27B to Qwen4-35B-A3B (MoE, NVFP4) running on vLLM. Per-stock time dropped from 85 to 30 seconds, and I…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Qwen4-35B-A3B NVFP4 on vLLM - 3x Faster Stock Analysis on One RTX 5090">
+<meta property="og:description" content="I switched my stock-analysis LLM from Qwen3.8-27B to Qwen4-35B-A3B (MoE, NVFP4) running on vLLM. Per-stock time dropped from 85 to 30 seconds, and I…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Qwen4-35B-A3B NVFP4 on vLLM - 3x Faster Stock Analysis on One RTX 5090", "description": "I switched my stock-analysis LLM from Qwen3.8-27B to Qwen4-35B-A3B (MoE, NVFP4) running on vLLM. Per-stock time dropped from 85 to 30 seconds, and I…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-21"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/">한국어로 보기</a></p>
+<article>
+<h1>Qwen4-35B-A3B NVFP4 on vLLM - 3x Faster Stock Analysis on One RTX 5090</h1>
+<p class="post-date"><time datetime="2026-12-21">2026-12-21</time></p>
+<p class="subtitle">I switched my stock-analysis LLM from Qwen3.8-27B to Qwen4-35B-A3B (MoE, NVFP4) running on vLLM. Per-stock time dropped from 85 to 30 seconds, and I tested checkpoint choice, stray Chinese characters, thinking mode and blind quality grading along the way</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<p>I switched the stock-analysis LLM in my trading system from Qwen3.8-27B (dense) to Qwen4-35B-A3B (MoE). On the same single RTX 5090, analysis time per stock dropped from 85 seconds to 30.</p>
+<p>Everything ran on <strong>vLLM</strong>. There was no stable release supporting the model at launch, so I tested on a nightly build and went to production on the release candidate (v0.36.0rc0).</p>
+<h2>The workload</h2>
+<p>Every day the LLM analyzes 100 stocks. For each one it writes analyst reports (technical, fundamentals, news, sentiment), runs a bull/bear debate, and issues a final rating.</p>
+<p>That is dozens of LLM requests per stock and about 30k output tokens. The result feeds one member of a <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">multi-model recommendation pipeline</a>(new tab).</p>
+<p>With the 27B, 100 stocks took over two hours. Cutting that was what let me move the analysis to just before the market opens.</p>
+<h2>Setup</h2>
+<ul>
+<li>GPU: one RTX 5090 (32GB), power limit 500W</li>
+<li>Serving: vLLM, MTP (speculative decoding) 3 tokens, 10–11 concurrent requests</li>
+<li>Model: Qwen4-35B-A3B NVFP4 quantization (the RedHat build)</li>
+<li>Sampling: model-card defaults (temperature 0.7, top_p 0.8, top_k 20, presence 1.5)</li>
+<li>Input: one day of data frozen and replayed, so every run sees the same input</li>
+</ul>
+<h2>Speed</h2>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Per stock</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Previous Qwen3.8-27B</td>
+<td>85.4 s</td>
+<td>about 143 min for 100 stocks</td>
+</tr>
+<tr>
+<td>Qwen4, 6 concurrent</td>
+<td>46.2 s</td>
+<td>first try</td>
+</tr>
+<tr>
+<td>Qwen4, 10 concurrent + English debate</td>
+<td>42.1 s</td>
+<td>38% of requests queued</td>
+</tr>
+<tr>
+<td><strong>Qwen4, 10 concurrent + English + short debate + no vision</strong></td>
+<td><strong>30.0 s</strong></td>
+<td>99 stocks in 50 min, no queuing</td>
+</tr>
+<tr>
+<td>Same, on vLLM rc0</td>
+<td>29.8 s</td>
+<td>same on the release candidate</td>
+</tr>
+</tbody>
+</table>
+<p>The last configuration changed four things at once, so I didn't separate how much each one contributed.</p>
+<p>I also measured the power limit. 400W gave 92.9% of the 500W throughput, and 600W gave 103.2%. Under a rule fixed before measuring ("lowest limit with at least 98.5% of 500W"), I settled on 500W.</p>
+<h2>Checkpoint choice: KV space mattered more than weights</h2>
+<p>I downloaded and compared two NVFP4 builds.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RedHat build</th>
+<th>RadixArk build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free KV cache</td>
+<td>about 210k tokens</td>
+<td>about 108k tokens</td>
+</tr>
+<tr>
+<td>At 6 concurrent</td>
+<td>no queuing, 46 s</td>
+<td>95% of requests queued, 69–73 s</td>
+</tr>
+<tr>
+<td>Host RAM used</td>
+<td>about 41GB</td>
+<td>about 23GB</td>
+</tr>
+</tbody>
+</table>
+<p>The RadixArk build keeps the non-expert layers and the MTP layer in BF16, so it uses more GPU memory. That halves the KV cache, and concurrency hit the wall right away.</p>
+<p>Dropping the vision encoder raised the RedHat build's KV cache to about 300k tokens. That is what removed queuing at 10 concurrent.</p>
+<p>The catch is that the RedHat build loads its n-gram table into host RAM, about 41GB. On a 60GB machine that is tight: during testing, kernel compilation overlapped with it and swap filled to 64GB. Installing precompiled kernels and capping parallel compilation at 2 fixed it.</p>
+<h2>Stray Chinese characters</h2>
+<p>In the first test, each report had a median of 249 Chinese characters mixed into Korean text. The 27B had 3.</p>
+<p>Counting where they came from pointed at debate text written in Korean. Per debate or judgment message, Korean text averaged 25.4 Chinese characters; English text averaged 0.6.</p>
+<p>So I had the debate and judgment stages write in English. The 27B had mostly been writing its debates in English already.</p>
+<p>On the first production day, the worst report had 56 Chinese characters, and none went over 300. The most common was a single word (年末, "year-end"), and no numbers were corrupted.</p>
+<p>Occasionally a report still gets stuck repeating one word ("was was …") up to the output limit, 0–2 times per test run. Production now has a separate alert for these runaway reports.</p>
+<h2>Thinking mode: failed once, measured again, turned on</h2>
+<p>I first tried thinking on the judgment stages with a 2,048-token reasoning budget. It failed 4 of 6 pre-registered criteria.</p>
+<p>Ratings shifted more than run-to-run noise: Hold dropped from 66% to 30%. But most of the reasoning was being cut off at 2,048 tokens, so this didn't show that thinking was useless.</p>
+<p>So I fixed new criteria and measured again: thinking only on the two stages closest to the final decision, effort low, budget 8,192 tokens.</p>
+<p>While re-measuring, I found the request limit (11,692 tokens) was being silently cut by the server-side limit (10,240 tokens). I wrote that incident up <a href="https://finaltype.github.io/quant-blog/en/postmortems/2026-12-19_truncated-llm-output-invalidated-model-comparison/" target="_blank" rel="noopener noreferrer">separately</a>(new tab).</p>
+<h2>Quality check: blind grading</h2>
+<p>I picked 20 stocks and shuffled three versions of each judgment with the model names hidden: the 27B, Qwen4 with thinking off, and Qwen4 with thinking on.</p>
+<p>Four AI graders counted wrong numbers, unsupported facts, and conclusions that didn't follow from the evidence.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>27B</th>
+<th>Qwen4 (off)</th>
+<th>Qwen4 (on)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Errors in judgments</td>
+<td>14</td>
+<td>11</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Format issues</td>
+<td>1</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Twenty stocks can't separate them. But there was no sign that the new model makes more mistakes.</p>
+<h2>First production day</h2>
+<p>On the first day, 100 stocks finished in 74 minutes, a bit slower than in testing because of the thinking stages. All 100 got a rating, and no saved report was truncated.</p>
+<p>I had another AI review the whole output.</p>
+<ul>
+<li><strong>Technical indicators were more accurate.</strong> Reports missing a current indicator value: 39 for the 27B, 6 for Qwen4.</li>
+<li><strong>There were magnitude slips.</strong> Korean amounts were sometimes converted one unit too high, a 10x error, in 7 of 100 stocks. One reached a final judgment, and none changed a rating.</li>
+<li><strong>Fewer Holds.</strong> Holds dropped from 62 stocks to 40, splitting toward both overweight and underweight.</li>
+<li><strong>Little headroom in the judgment stages.</strong> Four requests hit the output limit. All recovered on retry.</li>
+</ul>
+<h2>Takeaways</h2>
+<ul>
+<li>On the same GPU, the 35B MoE (3B active) ran about 3x faster than the 27B dense model, with comparable quality in blind grading.</li>
+<li>Two NVFP4 builds of the same model differed 2x in free KV cache. For high-concurrency workloads, check KV space before weight size.</li>
+<li>For stray Chinese characters, choosing the output language worked better than adding "don't" instructions.</li>
+<li>Measuring thinking with too small a budget can give the wrong answer. Check the server-side output limit too.</li>
+</ul>
+</article>
+<aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-20_weekly/">Swapping the News-Analysis LLM for a New Generation, and Reshuffling the Schedule Around GPU Contention</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>
