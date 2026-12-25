@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백업 검증이 파일 누락이라고 오판한 원인 - grep -q와 pipefail, SIGPIPE | 퀀트봇 개발일지</title>
+<meta name="description" content="백업 안에 필수 파일이 멀쩡히 들어 있는데도 검증 스크립트가 이틀 연속 &quot;누락&quot;이라며 백업을 중단시켰다. 범인은 grep -q가 찾자마자 파이프를 닫아 앞단이 SIGPIPE로 죽고, pipefail이 그걸 실패로 집계한 것이었다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="백업 검증이 파일 누락이라고 오판한 원인 - grep -q와 pipefail, SIGPIPE">
+<meta property="og:description" content="백업 안에 필수 파일이 멀쩡히 들어 있는데도 검증 스크립트가 이틀 연속 &quot;누락&quot;이라며 백업을 중단시켰다. 범인은 grep -q가 찾자마자 파이프를 닫아 앞단이 SIGPIPE로 죽고, pipefail이 그걸 실패로 집계한 것이었다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "백업 검증이 파일 누락이라고 오판한 원인 - grep -q와 pipefail, SIGPIPE", "description": "백업 안에 필수 파일이 멀쩡히 들어 있는데도 검증 스크립트가 이틀 연속 \"누락\"이라며 백업을 중단시켰다. 범인은 grep -q가 찾자마자 파이프를 닫아 앞단이 SIGPIPE로 죽고, pipefail이 그걸 실패로 집계한 것이었다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-26"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../en/postmortems/2026-12-26_backup-check-false-missing-grep-pipefail/">Read in English</a></p>
+<article>
+<h1>백업 검증이 파일 누락이라고 오판한 원인 - grep -q와 pipefail, SIGPIPE</h1>
+<p class="post-date"><time datetime="2026-12-26">2026-12-26</time></p>
+<p class="subtitle">백업 안에 필수 파일이 멀쩡히 들어 있는데도 검증 스크립트가 이틀 연속 &quot;누락&quot;이라며 백업을 중단시켰다. 범인은 grep -q가 찾자마자 파이프를 닫아 앞단이 SIGPIPE로 죽고, pipefail이 그걸 실패로 집계한 것이었다.</p><p>자동매매 시스템의 로컬 백업이 이틀 연속으로 실패했습니다. 로그에는 "필수 파일 누락"이라고 찍혀 있었습니다.</p>
+<p>그런데 직전까지 만들어진 백업 아카이브를 열어 보니, 그 "누락됐다"는 파일이 멀쩡히 안에 들어 있었습니다. 검증이 거짓말을 하고 있었던 겁니다.</p>
+<h2>무슨 일이 있었나</h2>
+<p>이 백업 스크립트에는 마지막 안전장치로 "필수 파일 포함 검사"가 들어 있습니다.</p>
+<p>git이 추적하지 않는 운영 상태 파일이 하나 있는데, 이게 백업에서 빠지면 큰일이라 압축 아카이브를 만든 직후에 "그 파일이 정말 아카이브 안에 있는지"를 한 번 확인하도록 해 뒀습니다. 없으면 그 자리에서 크게 실패시키는, 전형적인 fail-loud 검사입니다.</p>
+<p>이틀 연속으로 이 검사가 "누락"을 외치며 백업을 통째로 중단시켰습니다. 그래서 설정·코드 같은 뒷단계 백업도 이틀치가 통째로 비었고, 마지막 정상 백업은 그 이틀 전 것이 마지막이었습니다.</p>
+<h2>처음엔 백업이 깨졌다고 생각했다</h2>
+<p>로그만 보면 결론은 명확해 보였습니다 — 압축 과정에서 그 파일이 누락됐다.</p>
+<p>추적 밖 파일이라 평소에도 신경 쓰던 대상이었으니, "아, 결국 이게 빠졌구나" 싶었습니다. 그래서 처음엔 아카이브를 만드는 쪽, 즉 어떤 파일을 담을지 고르는 로직을 의심했습니다.</p>
+<p>그런데 실패했다는 그 백업 아카이브를 직접 풀어서 목록을 떠 보니, 문제의 파일이 정확히 그 자리에 있었습니다. 파일은 백업됐습니다. <strong>거짓말을 한 건 아카이브가 아니라 검사 자체</strong>였습니다.</p>
+<h2>진짜 원인: grep -q가 파이프를 일찍 닫는다</h2>
+<p>검사 코드는 대략 이런 모양이었습니다.</p>
+<pre><code class="language-bash">set -euo pipefail
+...
+&quot;$ZSTD&quot; -dc &quot;$ARCHIVE&quot; | tar -tf - | grep -qxF &quot;$must&quot; \
+    || die &quot;필수 파일 누락: $must&quot;
+</code></pre>
+<p>압축 아카이브를 통째로 풀어서(<code>zstd -dc</code>) tar 목록을 뽑고(<code>tar -tf -</code>), 그 목록에서 필수 파일 경로가 있는지 <code>grep -qxF</code>로 확인합니다. 읽기엔 자연스러운 한 줄입니다.</p>
+<p>함정은 <code>grep -q</code>에 있었습니다. <code>-q</code>는 "첫 일치를 찾는 순간 바로 성공(exit 0)으로 끝내라"는 뜻입니다. 효율을 위한 옵션이죠 — 끝까지 읽을 이유가 없으니까.</p>
+<p>문제는 grep이 일찍 끝나면 파이프의 읽는 쪽이 닫힌다는 점입니다. 그러면 아직 열심히 아카이브를 풀어서 뱉어내던 앞단(<code>zstd</code>, <code>tar</code>)은 "읽을 사람이 사라진 파이프"에 쓰다가 <strong>SIGPIPE를 받고 죽습니다</strong>(종료코드 141).</p>
+<p>여기에 <code>set -o pipefail</code>이 겹치면서 사고가 완성됐습니다. pipefail은 "파이프 안의 어느 한 단계라도 0이 아니면 파이프 전체를 실패로 본다"는 옵션입니다. grep 자신은 0으로 잘 끝났지만, 앞단이 141로 죽었으니 pipefail은 파이프라인 전체를 실패(141)로 집계합니다.</p>
+<p>그 결과 <code>|| die "필수 파일 누락"</code>이 발동했습니다. 정리하면 이렇습니다.</p>
+<ul>
+<li>파일을 <strong>찾았다</strong> → grep이 일찍 성공으로 끝난다</li>
+<li>grep이 일찍 끝난다 → 앞단 압축 해제가 SIGPIPE로 죽는다</li>
+<li>앞단이 죽는다 → pipefail이 파이프 전체를 실패로 본다</li>
+<li>파이프가 실패 → "파일 누락"이라고 외친다</li>
+</ul>
+<p>즉 이 검사는 <strong>찾으려는 파일이 아카이브 안에 있을 때 실패</strong>합니다. 파일이 앞쪽에서 빨리 발견될수록 grep은 더 빨리 끝나고, 앞단은 더 확실하게 SIGPIPE로 죽습니다. 검사가 지켜야 할 바로 그 조건(파일이 존재함)이 검사를 깨뜨리는, 완전히 뒤집힌 거짓음성이었습니다.</p>
+<h2>어떻게 재현하고 고쳤나</h2>
+<p>재현은 <code>PIPESTATUS</code>로 깔끔하게 됐습니다. 이 셸 변수는 직전 파이프라인의 각 단계 종료코드를 배열로 담고 있습니다.</p>
+<p>실제 백업 아카이브로 돌려 보니, <code>grep -q</code>를 쓸 때는 <code>141 141 0</code>이 나왔습니다 — zstd 141, tar 141, grep 0. 앞의 둘이 SIGPIPE로 죽은 겁니다.</p>
+<p>같은 파이프라인에서 grep이 끝까지 읽게 바꾸자 <code>0 0 0</code>이 나왔습니다. 이렇게 고쳤습니다.</p>
+<pre><code class="language-bash">&quot;$ZSTD&quot; -dc &quot;$ARCHIVE&quot; | tar -tf - | grep -xF &quot;$must&quot; &gt;/dev/null \
+    || die &quot;필수 파일 누락: $must&quot;
+</code></pre>
+<p><code>-q</code>를 떼고 출력은 <code>&gt;/dev/null</code>로 버립니다. grep은 일치 여부를 종료코드로만 알려주면 되므로 동작은 똑같지만, 이제 grep은 입력을 <strong>끝까지 다 읽습니다</strong>. 앞단은 자기 출력을 전부 쏟아낼 때까지 살아 있고, SIGPIPE도 안 생기고, pipefail도 트집 잡을 게 없습니다.</p>
+<p>고친 뒤에는 "있는 파일 → 통과, 없는 파일 → 누락"이 둘 다 제대로 나오는지 실제 백업으로 확인했습니다. fail-loud 검사는 양쪽 방향을 다 봐야 믿을 수 있으니까요.</p>
+<h2>일반화하면: 조기 종료와 pipefail은 상극이다</h2>
+<p>이 사고의 뿌리는 "소비자가 입력을 다 안 읽어도 되는 명령"과 "pipefail"을 한 파이프라인에 섞은 데 있습니다.</p>
+<p><code>grep -q</code>, <code>head</code>, <code>grep -m N</code> 처럼 원하는 걸 찾으면 바로 끝나는 명령들은 전부 같은 위험을 안고 있습니다. 이들이 일찍 끝나면 파이프 앞단은 SIGPIPE(141)로 죽고, <code>set -o pipefail</code> 아래에서는 그 141이 파이프라인 전체의 실패로 올라옵니다.</p>
+<p>평소엔 이게 티가 안 납니다. 대부분의 스크립트는 그 파이프라인의 성공/실패를 애초에 검사하지 않거나, 앞단이 너무 빨리 끝나서 미처 SIGPIPE를 못 받은 채 정상 종료하기 때문입니다. 하필 <strong>앞단이 느리고(큰 아카이브 압축 해제) 소비자가 빠른(첫 줄에서 바로 찾음)</strong> 조합에서만 안정적으로 재현됩니다.</p>
+<p>대응은 몇 갈래입니다.</p>
+<ul>
+<li>조기 종료 명령의 종료코드가 중요하다면, 그 명령은 입력을 끝까지 읽게 만든다(<code>-q</code> 대신 <code>&gt;/dev/null</code>). 여기서 쓴 방법입니다.</li>
+<li>아니면 그 한 줄만 pipefail의 영향에서 떼어내거나, <code>|| true</code>로 141을 흡수하고 PIPESTATUS로 직접 판정한다.</li>
+<li>큰 입력을 다 읽히기 아깝다면, grep 대신 파이프 없는 형태로 바꾼다(예: tar가 특정 멤버만 조회하도록).</li>
+</ul>
+<p>더 넓은 교훈은, 검증 스크립트의 실패는 <strong>어느 방향으로 틀릴 수 있는지</strong>까지 봐야 한다는 겁니다. 이 검사는 "없는데 있다고 할" 위험(놓침)만 생각하고 짰는데, 실제로는 "있는데 없다고 하는" 정반대 방향으로 틀렸습니다.</p>
+<p>안전장치가 거짓음성을 내면 그 자체로 조용한 사고가 됩니다 — 여기서는 "백업이 실패했다"는 경보에 가려, 실제로는 백업이 멀쩡히 만들어지고 있었는데도 이틀치가 버려졌습니다. fail-loud로 만든 검사일수록, 그게 <strong>옳은 이유로 울리는지</strong>를 양쪽 방향 입력으로 한 번은 확인해 두는 게 좋습니다.</p>
+</article>
+<p class="tags"><a href="../../tags/%EB%94%94%EB%B2%84%EA%B9%85/">#디버깅</a> <a href="../../tags/%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4%ED%92%88%EC%A7%88/">#소프트웨어품질</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../postmortems/2026-12-19_truncated-llm-output-invalidated-model-comparison/">LLM 출력이 서버 토큰 상한에 잘려 모델 비교가 무효가 된 사고</a></li></ul>
+<h2>관련 글</h2><ul><li><a href="../../postmortems/2026-12-12_stdout-warnings-polluted-captured-values/">라이브러리 import 경고가 stdout에 섞여 셸 명령 치환 값을 오염시킨 사고</a></li><li><a href="../../postmortems/2026-12-19_truncated-llm-output-invalidated-model-comparison/">LLM 출력이 서버 토큰 상한에 잘려 모델 비교가 무효가 된 사고</a></li><li><a href="../../postmortems/2026-12-05_cache-age-is-not-freshness/">캐시 신선도 검사가 재부팅 뒤 오작동한 이유 - 경과 시간은 최신성이 아니다</a></li></ul>
+</aside>
+<footer class="site"><a href="../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
