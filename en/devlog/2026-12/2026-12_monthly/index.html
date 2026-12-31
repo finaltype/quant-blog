@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expanding into US Single Stocks, Swapping the Analysis LLM for a New Generation - While Holding the Measurement Discipline | Quant Bot Devlog</title>
+<meta name="description" content="I started the long-blocked expansion into US single stocks on a fully separated repository, and swapped the analysis LLM that reads news for a new-ge…">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Expanding into US Single Stocks, Swapping the Analysis LLM for a New Generation - While Holding the Measurement Discipline">
+<meta property="og:description" content="I started the long-blocked expansion into US single stocks on a fully separated repository, and swapped the analysis LLM that reads news for a new-ge…">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12_monthly/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Expanding into US Single Stocks, Swapping the Analysis LLM for a New Generation - While Holding the Measurement Discipline", "description": "I started the long-blocked expansion into US single stocks on a fully separated repository, and swapped the analysis LLM that reads news for a new-ge…", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12_monthly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-01"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../../devlog/2026-12/2026-12_monthly/">한국어로 보기</a></p>
+<article>
+<h1>Expanding into US Single Stocks, Swapping the Analysis LLM for a New Generation - While Holding the Measurement Discipline</h1>
+<p class="post-date"><time datetime="2026-12-01">2026-12-01</time></p>
+<p class="subtitle">I started the long-blocked expansion into US single stocks on a fully separated repository, and swapped the analysis LLM that reads news for a new-generation model. A month where the expansion was bold, but the measurement discipline — &quot;don&#x27;t tune the ruler after seeing results&quot; — never moved.</p><p><em>This is the English version of a post originally written in Korean for my <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">algorithmic trading system devlog</a>(new tab).</em></p>
+<h2>Looking back on the month</h2>
+<p>December began with real money already on the line. So the first question wasn't a new feature — it was "is the number I'm looking at really the number I believe it is?"</p>
+<p>After opening with that work of shoring up measurement reliability, the center of the month shifted twice. One shift was the long-blocked expansion into US single stocks; the other was swapping the analysis LLM that reads news for a new-generation model.</p>
+<p>The expansion was bold, but the whole way through I never let go of the measurement discipline: "don't tune the ruler after seeing results." This post ties the flow together across the whole month rather than week by week.</p>
+<h2>The start — don't be silently wrong</h2>
+<p>The month's starting point was a small incident. A pre-registered study produced numbers better than reality — and the cause wasn't the model, it was a stale cache.</p>
+<p>Intermediate data cached to a file was being read while older than its source. An old file and a fresh file read equally well, so no error ever fired.</p>
+<p>So at each place that read the cache directly, I added a shared check that first asks "is this file older than its source?" If it's stale, rebuild it; and if even the rebuild falls short of the bar, stop loudly instead of quietly moving on.</p>
+<p>A few days later, the same kind of incident hit the <a href="https://finaltype.github.io/quant-blog/en/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">judgment pipeline</a>(new tab) that picks stocks. A reboot pushed the work-cycle grid, so a perfectly good ranking was misread as "stale" because only the timestamp written in the file had aged.</p>
+<p>The common cause was trusting "how many hours old" to stand in for "is the content fresh." Both incidents were filled by swapping the indirect proxy for the real criterion.</p>
+<p>The same discipline carried into the <a href="https://finaltype.github.io/quant-blog/en/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">order execution and safety layer</a>(new tab). I closed gaps where tests reached out to the real broker or opened the production ledger directly, and fixed a cost calculation where the bot's internal ledger drifted slightly from the actual balance — now accounting for fees and taxes properly.</p>
+<p>The <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">performance report</a>(new tab) was also changed to measure drawdown over the full span, so the most painful stretch stays visible. Honest beats one good-looking number.</p>
+<h2>Not rushing — even when something looks better</h2>
+<p>Early in the month there were also decisions in the opposite direction. Not "don't give up," but "don't push too fast."</p>
+<p>A new open-source model that looked better on public benchmarks came out, but the production serving runtime didn't officially support it yet. Rather than forcing an unofficial path, I just set up a watch to notify me when official support lands.</p>
+<p>The clearest case was shutting off the backup model that ran every night. A larger-family model next to the main one, with weight zero — a reference-only shadow never used in actual trading.</p>
+<p>Before shutting it off, the owner first asked "did this larger model actually do better?", so I <a href="https://finaltype.github.io/quant-blog/en/architecture/04_sim_harness/" target="_blank" rel="noopener noreferrer">simulated</a>(new tab) it under several configurations. The result was statistically indistinguishable from zero, and the verification I handed to another AI only confirmed as far as "there's no evidence the larger model did better."</p>
+<p>The reason for shutting it off wasn't performance — there was no winner to call. The real reason was that the judgment device meant to consume those scores was already gone.</p>
+<h2>The turning point — the long-blocked US expansion</h2>
+<p>The first big shift of the month was the owner lifting the long-standing "we don't do this" on investing in US single stocks.</p>
+<p>So for a while most of the work went into "how do I attach the <a href="https://finaltype.github.io/quant-blog/en/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">whole system</a>(new tab) that ran domestically onto a new market?"</p>
+<p>The first idea was light: just add one more US folder inside the existing repository. But the structure changed twice, and it ended up as a fully independent, separate repository from the domestic operation.</p>
+<p>The reason was singular. I wanted to cut off, at the root, any chance of a US experiment touching the live domestic trading. If data, environment, and settings are split wholesale, there's no path for a mistake on one side to leak into the other side's live account.</p>
+<p>Even while separating, I kept the "don't reinvent the wheel" principle. The judgment engine that picks stocks and the common utilities were reused as-is; only the input data and a few per-market defaults changed.</p>
+<p>A new market needed new data. Unlike the domestic system running on years of data, the US side was bare ground, so I laid down fresh collectors for disclosures, news, and quotes in the <a href="https://finaltype.github.io/quant-blog/en/architecture/02_data_archive/" target="_blank" rel="noopener noreferrer">data archive</a>(new tab).</p>
+<p>A lesson showed up immediately. There was a flaw where, when a source went temporarily down, even its "I'm down" response got stored as if it were a valid original.</p>
+<p>For historical news, instead of deep-scraping the past I chose to accumulate going forward. An advisory AI pointed out the trap of contaminating the future while trying to retrofit the past.</p>
+<p>I didn't push the expansion straight to live trading. I put a shadow stage first — scoring without any money on the line — on a <a href="https://finaltype.github.io/quant-blog/en/architecture/06_paper_trading_validation/" target="_blank" rel="noopener noreferrer">paper US market</a>(new tab), and only ran it after pre-registering what to train on and what to grade by so that not a line could be changed.</p>
+<h2>Another shift of the center — swapping the analysis LLM generation</h2>
+<p>The axis of the back half was swapping the analysis LLM — the one that reads news and disclosures and forms opinions on stocks — for a new-generation open-weight model.</p>
+<p>It looks like just changing one model, but in practice the schedule, the fallback model, and quality checks all moved along with it.</p>
+<p>I set the order carefully. I put it on the paper US market first, where no real money moves, and passed it through human review; then I applied it to the domestic side — which has live money — only after nailing down the pass/fail criteria first.</p>
+<p>The snag in domestic deployment was, unexpectedly, output quality. The new model would mix Chinese characters into Korean comments, or spill out the same sentence over and over for certain news segments.</p>
+<p>I first considered turning on thinking mode, but in a name-blinded comparison the thinking-on side wasn't necessarily better. In the end, giving the analysis instructions in English and blocking Chinese characters worked better.</p>
+<p>I wrote up the measured record of this swap as a <a href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/" target="_blank" rel="noopener noreferrer">separate post</a>(new tab). On the same single GPU, the time to analyze one ticker dropped sharply, and it walks through checkpoint choice, Chinese-character mixing, and thinking mode one by one.</p>
+<h2>The schedule the new engine pushed, and the engine I chose not to change</h2>
+<p>Bringing in the new model set off a collision I'd foreseen. The paper US market, which runs at night in Korean time, collided head-on with the domestic analysis job over the GPU in the same time window.</p>
+<p>So I applied my usual principle of <a href="https://finaltype.github.io/quant-blog/en/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">splitting processes to reduce resource contention</a>(new tab), this time in the form of "push the windows so they don't overlap." I moved the heavy domestic analysis to early morning — setting the time from the actual distribution of article arrivals, not from a hunch.</p>
+<p>And at the very end of the month, I measured "which inference engine should the new model run on?" I ran an alternative engine often cited for speed side by side with the current one on the same model.</p>
+<p>Over several days of measurement, token generation speed was essentially a tie, and the time to finish one ticker end-to-end actually favored the current engine. So I didn't switch engines; I only moved the one I was using from a release candidate to the official release.</p>
+<p>Whatever looked faster, and the larger-looking backup — if there was no reason to change it now, I deferred it or turned it off. That was the second discipline running through both ends of the month.</p>
+<h2>The discipline that ran through the whole month — nail the ruler down first</h2>
+<p>One scene repeated all month. Before changing anything, I first registered the criterion by which I'd later judge "was this change better?"</p>
+<p>It was the same when changing a trading filter, when opening the paper US market, and when swapping the analysis LLM. The point is to cut off, at the root, the move of seeing all the performance and then tuning the ruler to make it look good.</p>
+<p>A natural result of that discipline was that in the back half of the month, several studies closed as "I measured, and the difference wasn't distinguishable." Questions like whether to reduce trading turnover, or how a given filter would have done applied over the whole period.</p>
+<p>Even when the direction didn't look bad, once costs were included I couldn't call it meaningful, and the ambiguous ones I wrote down as ambiguous. For a few of them an advisory AI drew a line — "don't apply this now, measure more next year first" — and I followed it.</p>
+<h2>Closing</h2>
+<p>December started with shoring up measurement reliability, passed through two big shifts — the US single-stock expansion and the analysis LLM generation swap — and ended by measuring an inference engine and settling onto the current one.</p>
+<p>The subjects ranged across cache, cost, repository structure, data collection, models, and engines, but the roots gathered into two. One was "don't be silently wrong," the other "what looks better isn't necessarily what to change now."</p>
+<p>Step boldly into a new market, but don't let the ruler that measures the step wobble. That was this month's balance point as it closed out the year.</p>
+</article>
+<p class="tags"><a href="../../../../en/tags/model-evaluation/">#model evaluation</a> <a href="../../../../en/tags/quant/">#quant</a></p><aside class="related">
+<ul><li>Previous: <a href="../../../../en/devlog/2026-12/2026-12-27_weekly/">Benchmarking TensorRT-LLM Against vLLM, Then Stabilizing the Current Serving Stack</a></li></ul>
+<h2>Related posts</h2><ul><li><a href="../../../../en/devlog/2026-12/2026-12-06_weekly/">Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change</a></li><li><a href="../../../../en/devlog/2026-12/2026-12-06_devlog/">Shutting down an unused backup model - the comparison with a larger model couldn&#x27;t decide a winner</a></li><li><a href="../../../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../../en/legal/privacy-policy/">Privacy Policy</a></footer>
+</body>
+</html>

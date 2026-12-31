@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posts tagged #model evaluation | Quant Bot Devlog</title>
-<meta name="description" content="3 posts tagged &#x27;model evaluation&#x27;.">
+<meta name="description" content="4 posts tagged &#x27;model evaluation&#x27;.">
 <link rel="canonical" href="https://finaltype.github.io/quant-blog/en/tags/model-evaluation/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Posts tagged #model evaluation">
-<meta property="og:description" content="3 posts tagged &#x27;model evaluation&#x27;.">
+<meta property="og:description" content="4 posts tagged &#x27;model evaluation&#x27;.">
 <meta property="og:url" content="https://finaltype.github.io/quant-blog/en/tags/model-evaluation/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #model evaluation", "description": "3 posts tagged 'model evaluation'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/model-evaluation/", "author": {"@type": "Person", "name": "finaltype"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Posts tagged #model evaluation", "description": "4 posts tagged 'model evaluation'.", "inLanguage": "en", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/en/tags/model-evaluation/", "author": {"@type": "Person", "name": "finaltype"}}</script>
 <style>
   :root { color-scheme: light dark; }
   .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
@@ -43,8 +43,9 @@
 
 <article>
 <h1>Posts tagged #model evaluation</h1>
-<p class="subtitle">3 posts tagged &#x27;model evaluation&#x27;.</p>
+<p class="subtitle">4 posts tagged &#x27;model evaluation&#x27;.</p>
 <ul>
+<li><a href="../../../en/devlog/2026-12/2026-12_monthly/">Expanding into US Single Stocks, Swapping the Analysis LLM for a New Generation - While Holding the Measurement Discipline</a><div class="sub">I started the long-blocked expansion into US single stocks on a fully separated repository, and swapped the analysis LLM that reads news for a new-generation model. A month where the expansion was bold, but the measurement discipline — &quot;don&#x27;t tune the ruler after seeing results&quot; — never moved.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-06_weekly/">Hardening Measurement Trust After Going Live - Don&#x27;t Lie Quietly, Don&#x27;t Rush a Better-Looking Change</a><div class="sub">I made the machine halt or surface failures on its own wherever a number could quietly go wrong - stale caches, un-isolated tests, imprecise costs - and I deferred faster or better-looking model and runtime swaps with &quot;no reason to change now.&quot;</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-06_devlog/">Shutting down an unused backup model - the comparison with a larger model couldn&#x27;t decide a winner</a><div class="sub">Every night a backup model burned half an hour of GPU to produce scores nobody consumed. I ran a portfolio simulation to see whether the larger model was actually better, but the difference was buried in noise, and the real reason for shutting it down turned out to be not performance but that the process meant to consume those scores was already gone.</div></li>
 <li><a href="../../../en/devlog/2026-12/2026-12-04_devlog/">Re-queuing buy orders rejected for insufficient margin - re-ordering the same day once a sell frees up cash</a><div class="sub">Within a single round, a buy rejected for insufficient margin would sit idle until the next round even when a later sell filled and freed up cash. I changed it so the rejected buy is handed to a pending queue and re-ordered that same day once the cash arrives.</div></li>

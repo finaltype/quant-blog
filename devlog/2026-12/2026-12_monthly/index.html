@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미국 개별주로 확장 착수, 분석 LLM 새 세대 교체 - 측정 규율은 지키며 | 퀀트봇 개발일지</title>
+<meta name="description" content="오래 막아뒀던 미국 개별주 투자를 국내와 완전히 분리한 저장소로 시작했고, 뉴스를 읽는 분석 LLM을 새 세대 모델로 바꿨다. 확장은 과감하게 하되 &quot;결과를 보고 잣대를 맞추지 않는다&quot;는 측정 규율은 흔들지 않은 달이었다.">
+<link rel="canonical" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="ko" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="en" href="https://finaltype.github.io/quant-blog/en/devlog/2026-12/2026-12_monthly/">
+<link rel="alternate" hreflang="x-default" href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="미국 개별주로 확장 착수, 분석 LLM 새 세대 교체 - 측정 규율은 지키며">
+<meta property="og:description" content="오래 막아뒀던 미국 개별주 투자를 국내와 완전히 분리한 저장소로 시작했고, 뉴스를 읽는 분석 LLM을 새 세대 모델로 바꿨다. 확장은 과감하게 하되 &quot;결과를 보고 잣대를 맞추지 않는다&quot;는 측정 규율은 흔들지 않은 달이었다.">
+<meta property="og:url" content="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "미국 개별주로 확장 착수, 분석 LLM 새 세대 교체 - 측정 규율은 지키며", "description": "오래 막아뒀던 미국 개별주 투자를 국내와 완전히 분리한 저장소로 시작했고, 뉴스를 읽는 분석 LLM을 새 세대 모델로 바꿨다. 확장은 과감하게 하되 \"결과를 보고 잣대를 맞추지 않는다\"는 측정 규율은 흔들지 않은 달이었다.", "inLanguage": "ko", "mainEntityOfPage": "https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12_monthly/", "author": {"@type": "Person", "name": "finaltype"}, "datePublished": "2026-12-01"}</script>
+<style>
+  :root { color-scheme: light dark; }
+  .post-date { opacity: .7; font-size: .85rem; margin: 0 0 .5rem; }
+  body { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard, sans-serif; line-height: 1.9; }
+  a { color: #3366cc; }
+  header.site { margin-bottom: 2rem; font-size: .95rem; }
+  header.site a { text-decoration: none; font-weight: 600; }
+  .subtitle { opacity: .75; font-style: italic; }
+  .lang-switch { font-size: .85rem; margin-bottom: 1.5rem; }
+  .lang-switch a { margin-right: .75rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  pre { overflow-x: auto; padding: .75rem; background: rgba(127,127,127,.12); border-radius: 6px; }
+  code { background: rgba(127,127,127,.12); padding: .1rem .3rem; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(127,127,127,.35); padding: .4rem .6rem; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+  aside.related { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .95rem; line-height: 1.7; }
+  .sub { opacity: .7; font-size: .9rem; line-height: 1.6; }
+  p.tags { margin-top: 2rem; font-size: .9rem; }
+  p.tags a { margin-right: .6rem; }
+  aside.related h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+  footer.site { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid rgba(127,127,127,.25); font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header class="site"><a href="../../../">Quant Trading Bot Devlog</a></header>
+<p class="lang-switch"><a href="../../../en/devlog/2026-12/2026-12_monthly/">Read in English</a></p>
+<article>
+<h1>미국 개별주로 확장 착수, 분석 LLM 새 세대 교체 - 측정 규율은 지키며</h1>
+<p class="post-date"><time datetime="2026-12-01">2026-12-01</time></p>
+<p class="subtitle">오래 막아뒀던 미국 개별주 투자를 국내와 완전히 분리한 저장소로 시작했고, 뉴스를 읽는 분석 LLM을 새 세대 모델로 바꿨다. 확장은 과감하게 하되 &quot;결과를 보고 잣대를 맞추지 않는다&quot;는 측정 규율은 흔들지 않은 달이었다.</p><h2>한 달을 돌아보며</h2>
+<p>12월은 실거래에 돈이 붙은 상태에서 시작했습니다. 그래서 첫 질문도 새 기능이 아니라 "지금 보고 있는 이 숫자가 정말 내가 믿는 그 숫자인가"였습니다.</p>
+<p>그 측정 신뢰성을 다지는 일로 문을 연 뒤, 한 달의 중심은 두 번 크게 옮겨갔습니다. 하나는 오래 막아뒀던 미국 개별주로의 확장이었고, 다른 하나는 뉴스를 읽는 분석 LLM을 새 세대 모델로 바꾼 일이었습니다.</p>
+<p>확장은 과감했지만, 그 과정 내내 "결과를 보고 잣대를 맞추지 않는다"는 측정 규율은 한 번도 놓지 않았습니다. 이 글은 그 흐름을 주차별이 아니라 한 달 전체로 묶어 봅니다.</p>
+<h2>시작 — 조용히 틀리지 않게</h2>
+<p>달의 출발점은 작은 사고였습니다. 사전등록해 돌리던 연구 하나가 실제보다 좋은 수치를 냈는데, 원인은 모델이 아니라 묵은 캐시였습니다.</p>
+<p>파일로 캐싱해 둔 중간 데이터가 원천보다 낡은 채로 읽혔는데, 낡은 파일이든 새 파일이든 똑같이 잘 읽히니 아무 에러도 안 났습니다.</p>
+<p>그래서 캐시를 직접 읽던 자리마다 "이 파일이 원천보다 낡았는가"를 먼저 따지는 공통 검사를 걸었습니다. 낡았으면 다시 만들고, 재생성조차 기준에 못 미치면 조용히 넘어가는 대신 시끄럽게 멈춰 서게 했습니다.</p>
+<p>며칠 뒤 종목을 고르는 <a href="https://finaltype.github.io/quant-blog/architecture/08_ai_ensemble/" target="_blank" rel="noopener noreferrer">판단 파이프라인</a>(새 창)에서도 결이 같은 사고가 났습니다. 재부팅으로 작업 주기가 밀리면서, 멀쩡한 랭킹인데 파일에 적힌 시각만 늙어 "묵은 것"으로 오인된 겁니다.</p>
+<p>"몇 시간 지났는가"라는 나이가 "내용이 신선한가"를 대리하도록 믿은 게 공통 원인이었습니다. 두 사고 모두 간접 지표를 진짜 기준으로 바꿔 메웠습니다.</p>
+<p>같은 규율이 <a href="https://finaltype.github.io/quant-blog/architecture/05_execution_architecture/" target="_blank" rel="noopener noreferrer">주문 실행·안전장치 계층</a>(새 창)으로도 이어졌습니다. 테스트가 실제 증권사로 나가거나 운영 장부를 직접 열던 틈을 막고, 봇 내부 장부와 실제 잔고가 미세하게 어긋나던 비용 계산을 수수료·세금까지 맞춰 정확히 고쳤습니다.</p>
+<p><a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">성과 리포트</a>(새 창)도 가장 아팠던 구간까지 보이도록 낙폭을 전 구간으로 다시 재게 했습니다. 보기 좋은 숫자 하나보다 정직한 쪽이 낫다는 판단이었습니다.</p>
+<h2>서두르지 않기 — 더 좋아 보여도</h2>
+<p>달의 초반엔 반대 방향의 결정도 있었습니다. 포기하지 않는 게 아니라, 성급하게 밀어붙이지 않는 쪽입니다.</p>
+<p>공개 벤치마크상 더 나아 보이는 새 오픈소스 모델이 나왔지만, 프로덕션 서빙 런타임이 아직 정식 지원하지 않았습니다. 억지로 비공식 경로를 끼워 맞추는 대신, 정식 지원이 뜨면 알려주는 감시만 걸어 뒀습니다.</p>
+<p>가장 선명했던 건 밤마다 돌던 백업 모델을 끈 일이었습니다. 메인 모델보다 더 큰 계열의 모델이 가중치 0으로, 실제 매매엔 전혀 안 쓰이는 참고용 그림자였습니다.</p>
+<p>끄기 전에 오너가 "이 큰 모델이 실제로 나았느냐"를 먼저 물어 여러 설정으로 <a href="https://finaltype.github.io/quant-blog/architecture/04_sim_harness/" target="_blank" rel="noopener noreferrer">시뮬레이션</a>(새 창)했습니다. 결과는 통계적으로 0과 구별되지 않았고, 다른 AI에게 맡긴 검증도 "큰 모델이 더 나았다는 근거는 없다"까지만 확인해 줬습니다.</p>
+<p>끄는 이유는 성능이 아니었습니다. 애초에 우열을 못 가렸으니까요. 진짜 이유는 그 점수를 받아 쓸 판정 장치가 이미 사라진 데 있었습니다.</p>
+<h2>전환점 — 오래 막아뒀던 미국 확장</h2>
+<p>달의 중심이 처음 크게 옮겨간 건, 오랫동안 "하지 않는다"로 걸어뒀던 미국 개별주 투자를 오너가 풀어준 일이었습니다.</p>
+<p>그래서 한동안 작업의 대부분이 "국내에서 돌던 <a href="https://finaltype.github.io/quant-blog/architecture/01_project_architecture/" target="_blank" rel="noopener noreferrer">전체 시스템</a>(새 창)을 어떻게 새 시장에 붙일 것인가"에 쏠렸습니다.</p>
+<p>처음엔 기존 저장소 안에 미국용 폴더 하나를 더 두는 가벼운 구상이었습니다. 하지만 구조가 두 번 바뀌어, 결국 국내 운영과 완전히 독립된 별도 저장소로 세웠습니다.</p>
+<p>이유는 하나였습니다. 미국용 실험이 국내 실거래를 건드릴 가능성을 원천 차단하고 싶었습니다. 데이터·환경·설정을 통째로 갈라 두면 한쪽에서 뭘 잘못 돌려도 다른 쪽 운영 계좌로 새어 들어갈 길이 없습니다.</p>
+<p>분리하면서도 "바퀴를 다시 발명하지 않는다"는 원칙은 지켰습니다. 종목을 고르는 판단 엔진과 공통 유틸은 그대로 재사용하고, 바꾸는 건 입력 데이터와 몇몇 시장별 기본값뿐이게 했습니다.</p>
+<p>새 시장엔 새 데이터가 필요했습니다. 국내가 몇 년치 데이터 위에서 돌던 것과 달리 미국 쪽은 맨땅이라, <a href="https://finaltype.github.io/quant-blog/architecture/02_data_archive/" target="_blank" rel="noopener noreferrer">데이터 아카이브</a>(새 창)에 공시·뉴스·시세 수집기를 새로 깔았습니다.</p>
+<p>여기서 바로 교훈이 나왔습니다. 한 출처가 일시적으로 먹통이 됐을 때 그 "먹통입니다" 응답까지 정상 원본인 양 저장해 버린 결함이 있었습니다.</p>
+<p>과거 뉴스는 깊이 긁어오는 대신 지금부터 앞으로 쌓는 쪽을 택했습니다. 과거를 소급해 맞추려다 미래를 오염시키는 함정을 자문 AI가 짚어줬기 때문입니다.</p>
+<p>확장을 "바로 실거래"로 밀어붙이지는 않았습니다. 먼저 돈을 걸지 않고 점수만 내보는 <a href="https://finaltype.github.io/quant-blog/architecture/06_paper_trading_validation/" target="_blank" rel="noopener noreferrer">모의 미국장</a>(새 창) 단계를 두고, 무엇을 학습하고 무엇으로 채점할지를 한 줄도 못 바꾸게 미리 등록한 뒤에야 돌렸습니다.</p>
+<h2>또 한 번의 중심 이동 — 분석 LLM 세대 교체</h2>
+<p>후반의 중심축은 뉴스와 공시를 읽고 종목에 의견을 내는 분석 LLM을, 새 세대 오픈웨이트 모델로 바꾼 일이었습니다.</p>
+<p>모델 하나를 갈아끼우는 일처럼 보이지만, 실제로는 일정·예비 모델·품질 점검이 전부 여기에 딸려 움직였습니다.</p>
+<p>순서는 조심스럽게 잡았습니다. 돈이 실제로 나가지 않는 모의 미국장에 먼저 올려 사람이 검수해 통과시킨 뒤, 실거래가 걸린 국내는 합격·불합격 기준을 먼저 못 박아 두고 뒤늦게 적용했습니다.</p>
+<p>국내 적용에서 걸린 건 뜻밖에도 출력 품질이었습니다. 새 모델이 한국어 코멘트에 한자를 섞어 내거나 같은 문장을 반복해 쏟아내는 일이 있었습니다.</p>
+<p>처음엔 사고(thinking) 모드를 켜볼까 했지만, 이름을 가린 블라인드 대조에서는 켠 쪽이 꼭 낫지 않았습니다. 결국 분석 지시를 영어로 주고 한자를 막는 처방이 더 잘 들었습니다.</p>
+<p>이 교체의 실측 기록은 <a href="https://finaltype.github.io/quant-blog/devlog/2026-12/2026-12-21_qwen4-35b-a3b-nvfp4-vllm-rtx5090/" target="_blank" rel="noopener noreferrer">별도 글</a>(새 창)로 따로 정리했습니다. 같은 GPU 한 장에서 종목 하나를 분석하는 시간이 크게 줄었고, 체크포인트 선택·한자 섞임·thinking 모드를 하나씩 확인한 내용입니다.</p>
+<h2>새 엔진이 밀어낸 일정과, 바꾸지 않기로 한 엔진</h2>
+<p>새 모델을 들이자 예고된 충돌이 터졌습니다. 밤에 도는 모의 미국장과 국내 분석 작업이 같은 시간대에 GPU를 두고 정면으로 부딪친 겁니다.</p>
+<p>그래서 <a href="https://finaltype.github.io/quant-blog/architecture/09_ops_reliability/" target="_blank" rel="noopener noreferrer">프로세스를 쪼개 자원 경합을 줄이는</a>(새 창) 평소 원칙을, 이번엔 "시간대를 겹치지 않게 미는" 형태로 적용했습니다. 국내 무거운 분석을 이른 아침으로 옮기되, 감이 아니라 실제 기사 도착 분포를 보고 시각을 정했습니다.</p>
+<p>그리고 달의 마지막엔 "새 모델을 어떤 추론 엔진 위에서 돌릴 것인가"를 재봤습니다. 요즘 속도로 많이 거론되는 대안 엔진을 현행과 같은 모델로 나란히 돌려본 겁니다.</p>
+<p>며칠에 걸쳐 재어 보니 토큰 생성 속도는 사실상 동률이었고, 종목 하나를 끝까지 처리하는 시간은 오히려 현행이 앞섰습니다. 그래서 엔진은 바꾸지 않고, 쓰던 것을 출시후보판에서 정식판으로만 올렸습니다.</p>
+<p>더 빨라 보이는 것도, 더 커 보이는 백업도, 지금 바꿀 이유가 없으면 미루거나 껐습니다. 이게 달의 양쪽 끝을 관통한 두 번째 규율이었습니다.</p>
+<h2>한 달을 관통한 규율 — 잣대를 먼저 박아두기</h2>
+<p>이 한 달 내내 반복된 장면이 하나 있습니다. 무언가를 바꾸기 전에, "이 변경이 나았는지" 나중에 재볼 판정 기준부터 먼저 등록해 둔 일입니다.</p>
+<p>매매 필터를 바꿀 때도, 모의 미국장을 열 때도, 분석 LLM을 갈아끼울 때도 마찬가지였습니다. 성과를 다 보고 나서 "이렇게 재면 더 좋아 보이네" 하고 잣대를 맞추는 일을 원천 차단하려는 겁니다.</p>
+<p>그 규율의 자연스러운 결과로, 달 후반엔 "재어 봤지만 차이를 구분할 수 없었다"로 닫힌 연구가 여럿 나왔습니다. 매매 회전을 줄일까, 특정 필터를 전 기간에 적용하면 어땠을까 같은 질문들이었습니다.</p>
+<p>방향이 나쁘진 않아 보여도 비용까지 넣으면 유의미하다고 말할 수 없었고, 애매한 건 애매하다고 적었습니다. 그중 몇 건은 자문 AI가 "지금 적용하지 말고 내년에 측정부터 더 하라"고 선을 그어, 그대로 따랐습니다.</p>
+<h2>마무리</h2>
+<p>12월은 측정 신뢰성을 다지는 일로 시작해, 미국 개별주 확장과 분석 LLM 세대 교체라는 두 번의 큰 전환을 지나, 추론 엔진을 재보고 현행에 눌러앉는 것으로 마무리됐습니다.</p>
+<p>소재는 캐시·비용·저장소 구조·데이터 수집·모델·엔진까지 제각각이었지만, 뿌리는 두 갈래로 모였습니다. 하나는 "조용히 틀리지 말자", 다른 하나는 "더 좋아 보이는 것이 곧 지금 바꿀 것은 아니다"였습니다.</p>
+<p>새 시장으로는 과감하게 나가되, 그 걸음을 재는 자는 흔들지 않는 것. 그게 올해를 닫는 이 달의 균형점이었습니다.</p>
+</article>
+<p class="tags"><a href="../../../tags/%ED%80%80%ED%8A%B8/">#퀀트</a></p><aside class="related">
+<ul><li>이전 글: <a href="../../../devlog/2026-12/2026-12-27_weekly/">추론 엔진 TensorRT-LLM·vLLM 속도 비교와 현행 서빙 안정화</a></li></ul>
+</aside>
+<footer class="site"><a href="../../../legal/privacy-policy/">개인정보처리방침</a></footer>
+</body>
+</html>
